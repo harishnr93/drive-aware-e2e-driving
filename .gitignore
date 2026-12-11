@@ -13,3 +13,9 @@ experiments/*
 *.pt
 *.npz
 *.npy
+# colcon outputs if ros2/ is built in place
+install/
+log/
+
+# Interview presentation (local only, never pushed)
+presentation/

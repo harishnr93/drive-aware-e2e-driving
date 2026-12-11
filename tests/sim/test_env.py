@@ -228,3 +228,59 @@ def test_stall_and_timeout():
 def test_privileged_not_in_observation():
     res = LightweightDrivingSim(SimConfig(render=False)).reset(ScenarioSpec(0, 0, 0))
     assert set(vars(res.observation)) == {"timestamp", "frame_id", "image", "speed", "command"}
+
+
+# ---------------------------------------------------------------- external ego (Autoware)
+
+
+def test_step_external_reproduces_internal_dynamics():
+    # Feeding the internally simulated end state back in gives the same ego and world.
+    spec = ScenarioSpec(1, 2, 3)
+    a, b = (
+        LightweightDrivingSim(SimConfig(render=False)),
+        LightweightDrivingSim(SimConfig(render=False)),
+    )
+    a.reset(spec)
+    b.reset(spec)
+    cmd = ControlCommand(0.05, 0.4, 0.0)
+    for _ in range(20):
+        ra = a.step(cmd)
+        rb = b.step_external(a.state.ego)
+        assert rb.observation.timestamp == pytest.approx(ra.observation.timestamp)
+        assert (b.state.ego.x, b.state.ego.y) == pytest.approx((a.state.ego.x, a.state.ego.y))
+        assert [n.s for n in b.state.npcs] == pytest.approx([n.s for n in a.state.npcs])
+        assert _types(rb.events) == _types(ra.events)
+
+
+def test_step_external_interpolates_and_wraps_yaw():
+    sim = LightweightDrivingSim(SimConfig(render=False, events=EventConfig(route_deviation=1e9)))
+    sim.reset(ScenarioSpec(0, 0, 0, traffic=EMPTY))
+    start = sim.state.ego
+    sim.state.ego = VehicleState(start.x, start.y, math.pi - 0.05, 2.0)
+    target = VehicleState(start.x + 0.2, start.y, -math.pi + 0.05, 2.0)
+    res = sim.step_external(target)
+    assert sim.state.ego.x == pytest.approx(target.x) and sim.state.ego.y == pytest.approx(target.y)
+    # Shortest way round: the yaw stays near +-pi instead of sweeping through 0.
+    assert abs(abs(sim.state.ego.yaw) - math.pi) < 0.06
+    assert res.observation.timestamp == pytest.approx(0.1)
+
+
+def test_step_external_detects_collision():
+    sim = LightweightDrivingSim(SimConfig(render=False, events=EventConfig(route_deviation=1e9)))
+    sim.reset(
+        ScenarioSpec(
+            0, 0, 0, traffic=TrafficConfig(num_vehicles=0, num_parked=4, ped_mean_interval=1e9)
+        )
+    )
+    car = sim.episode.parked[0]
+    c, s = math.cos(car.yaw), math.sin(car.yaw)
+    back = 6.0 + 1.35  # same start as test_collision_detected
+    sim.state.ego = VehicleState(car.x - back * c, car.y - back * s, car.yaw, 5.0)
+    res = None
+    for k in range(1, 20):  # the external vehicle drives straight into the parked car
+        d = back - 0.5 * k
+        res = sim.step_external(VehicleState(car.x - d * c, car.y - d * s, car.yaw, 5.0))
+        if res.done:
+            break
+    assert res is not None and res.done
+    assert EventType.COLLISION in _types(res.events)

@@ -1,0 +1,55 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Map (lanes, route)
+      Enabled: true
+      Topic:
+        Value: /driveaware/map_markers
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Actors, ego, risk
+      Enabled: true
+      Topic:
+        Value: /driveaware/markers
+    - Class: rviz_default_plugins/Path
+      Name: Predicted trajectory
+      Enabled: true
+      Topic:
+        Value: /driveaware/trajectory_path
+      Color: 255; 105; 180
+      Line Style: Billboards
+      Line Width: 0.4
+      Pose Style: Arrows
+      Shaft Length: 0.6
+      Head Length: 0.3
+    - Class: rviz_default_plugins/Image
+      Name: Camera | top-down | risk
+      Enabled: true
+      Topic:
+        Value: /driveaware/debug/image
+  Global Options:
+    Fixed Frame: map
+    Background Color: 30; 32; 38
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Follow ego
+      Target Frame: base_link
+      Scale: 10
+      Angle: 0
+      X: 0
+      Y: 0
+Window Geometry:
+  Width: 1500
+  Height: 860
+  X: 40
+  Y: 40

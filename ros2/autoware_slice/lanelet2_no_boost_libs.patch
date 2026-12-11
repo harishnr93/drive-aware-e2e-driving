@@ -1,0 +1,100 @@
+diff --git a/lanelet2_io/src/Io.cpp b/lanelet2_io/src/Io.cpp
+index 1a32a00..10f52c6 100644
+--- a/lanelet2_io/src/Io.cpp
++++ b/lanelet2_io/src/Io.cpp
+@@ -1,11 +1,11 @@
+ #include "lanelet2_io/Io.h"
+ 
+-#include <boost/filesystem.hpp>
++#include <filesystem>
+ 
+ #include "lanelet2_io/Exceptions.h"
+ #include "lanelet2_io/io_handlers/Factory.h"
+ 
+-namespace fs = boost::filesystem;
++namespace fs = std::filesystem;
+ 
+ namespace lanelet {
+ namespace {
+diff --git a/lanelet2_validation/src/Cli.cpp b/lanelet2_validation/src/Cli.cpp
+index 9b623c7..0712405 100644
+--- a/lanelet2_validation/src/Cli.cpp
++++ b/lanelet2_validation/src/Cli.cpp
+@@ -1,51 +1,41 @@
+ #include "lanelet2_validation/Cli.h"
+ 
+-#include <boost/program_options.hpp>
++#include <cstring>
+ #include <iostream>
+-
+-namespace po = boost::program_options;
++#include <string>
+ 
+ namespace lanelet {
+ namespace validation {
+ 
++// Minimal parser without boost::program_options (not part of a bare ROS 2 Humble install).
+ CommandLineConfig parseCommandLine(int argc, const char* argv[]) {
+   CommandLineConfig cfg;
+   auto& config = cfg.validationConfig;
+-  po::options_description desc(
+-      "Runs a set of validators on a map. Think of it like a linter. The following checks are available:");
+-  desc.add_options()("help,h", "this help message")
+-
+-      ("map_file", po::value<std::string>(), "Path to the map to be validated")
+-
+-          ("filter,f", po::value(&config.checksFilter),
+-           "Comma separated list of regexes to filter the applicable tests. Will run all tests by default. Example: "
+-           "routing_graph.* to run all checks for the routing graph")
+-
+-              ("location,l", po::value(&config.location)->default_value(config.location),
+-               "Location of the map (for instanciating the traffic rules), e.g. de for Germany")
+-
+-                  ("participants,p", po::value(&config.participants)->composing(),
+-                   "Participants for which the routing graph will be instanciated (default: vehicle)")
+-
+-                      ("lat", po::value(&config.origin.lat)->default_value(config.origin.lat),
+-                       "latitude coordinate of map origin")
+-
+-                          ("lon", po::value(&config.origin.lon)->default_value(config.origin.lon),
+-                           "longitude coofdinate of map origin")
+-
+-                              ("print", "Only print the checks that will be run, but dont run them");
+-  po::variables_map vm;
+-  po::positional_options_description pos;
+-  pos.add("map_file", 1);
+-  po::store(po::command_line_parser(argc, argv).options(desc).positional(pos).run(), vm);
+-  po::notify(vm);
+-  cfg.help = vm.count("help") != 0;
+-  cfg.print = vm.count("print") != 0;
+-  if (vm.count("map_file") != 0) {
+-    cfg.mapFile = vm["map_file"].as<decltype(cfg.mapFile)>();
++  auto value = [&](int& i) -> std::string { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
++  for (int i = 1; i < argc; ++i) {
++    const std::string a = argv[i];
++    if (a == "-h" || a == "--help") {
++      cfg.help = true;
++    } else if (a == "--print") {
++      cfg.print = true;
++    } else if (a == "-f" || a == "--filter") {
++      config.checksFilter = value(i);
++    } else if (a == "-l" || a == "--location") {
++      config.location = value(i);
++    } else if (a == "-p" || a == "--participants") {
++      config.participants.push_back(value(i));
++    } else if (a == "--lat") {
++      config.origin.lat = std::stod(value(i));
++    } else if (a == "--lon") {
++      config.origin.lon = std::stod(value(i));
++    } else if (cfg.mapFile.empty()) {
++      cfg.mapFile = a;
++    }
+   }
+   if (cfg.help) {
+-    std::cout << '\n' << desc;
++    std::cout << "\nRuns a set of validators on a map.\n"
++                 "usage: <map_file> [--filter REGEXES] [--location CC] [--participants P]... "
++                 "[--lat LAT] [--lon LON] [--print] [--help]\n";
+   } else if (cfg.mapFile.empty() && !cfg.print) {
+     std::cout << "Please pass either a valid file or '--print' or '--help'!\n";
+   }

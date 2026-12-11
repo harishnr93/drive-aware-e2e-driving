@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 import pickle
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -172,6 +173,36 @@ class LightweightDrivingSim:
         return self._result([])
 
     def step(self, action: ControlCommand) -> StepResult:
+        """Advance one control period; the ego follows ``action`` through the bicycle model."""
+        dt = self.cfg.timing.dt_sim
+        return self._advance(lambda ego, k: step_vehicle(ego, action, self.cfg.vehicle, dt))
+
+    def step_external(self, ego: VehicleState) -> StepResult:
+        """Advance one control period with the ego driven by an external vehicle simulator.
+
+        ``ego`` is the externally simulated state at the end of the period (e.g. Autoware's
+        simple_planning_simulator). Traffic, pedestrians, signals and events advance as in
+        :meth:`step`; within the period the ego pose is interpolated linearly from the current
+        state, so collisions are still checked at every physics substep.
+        """
+        start = self.state.ego
+        n = self.cfg.timing.substeps
+        dyaw = math.atan2(math.sin(ego.yaw - start.yaw), math.cos(ego.yaw - start.yaw))
+
+        def ego_at(_: VehicleState, k: int) -> VehicleState:
+            f = (k + 1) / n
+            yaw = start.yaw + f * dyaw
+            return VehicleState(
+                start.x + f * (ego.x - start.x),
+                start.y + f * (ego.y - start.y),
+                math.atan2(math.sin(yaw), math.cos(yaw)),
+                max(0.0, start.v + f * (ego.v - start.v)),
+                start.steer + f * (ego.steer - start.steer),
+            )
+
+        return self._advance(ego_at)
+
+    def _advance(self, ego_update: Callable[[VehicleState, int], VehicleState]) -> StepResult:
         st, ep = self.state, self.episode
         if st.done:
             raise RuntimeError("episode is done; call reset()")
@@ -191,7 +222,7 @@ class LightweightDrivingSim:
             npc_acc.append(ag.idm_accel(npc.v, v0, gap, dv, self.cfg.idm))
 
         for k in range(tm.substeps):
-            st.ego = step_vehicle(st.ego, action, self.cfg.vehicle, tm.dt_sim)
+            st.ego = ego_update(st.ego, k)
             for npc, acc in zip(st.npcs, npc_acc, strict=True):
                 if npc.active:
                     ag.step_npc(npc, acc, ep.npc_paths[npc.path_index], tm.dt_sim)

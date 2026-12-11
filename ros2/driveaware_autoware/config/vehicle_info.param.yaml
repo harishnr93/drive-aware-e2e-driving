@@ -1,0 +1,14 @@
+# Vehicle geometry for the Autoware nodes, matched to the drive-aware
+# lightweight simulator (wheelbase 2.7 m, 4.6 x 1.9 m body, 0.6 rad steer).
+/**:
+  ros__parameters:
+    wheel_radius: 0.33
+    wheel_width: 0.22
+    wheel_base: 2.7
+    wheel_tread: 1.6
+    front_overhang: 0.95
+    rear_overhang: 0.95
+    left_overhang: 0.15
+    right_overhang: 0.15
+    vehicle_height: 1.5
+    max_steer_angle: 0.6

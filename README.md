@@ -41,6 +41,51 @@ results are below.</sub>
 | 7 | Trajectory uncertainty: MC dropout, Laplace head, deep ensemble | done |
 | v2 | Pre-registered benchmark redesign (realistic junctions and signals); Phases 3–7 re-run | done |
 | 8–12 | Risk adaptation, robustness, CARLA, report | not started |
+| — | Autoware interfaces: ROS 2 failure monitor (Python) + safety gate (C++), CI; real Autoware 2.1.1 control slice | prototype |
+
+### Autoware runtime monitor (prototype)
+
+The introspection head runs as a ROS 2 **runtime monitor** on Autoware interfaces. The policy's
+plan is published as an `autoware_planning_msgs/Trajectory`, and the calibrated failure
+probability goes to `/diagnostics`. A C++ **safety gate** caps the trajectory's speed when the
+monitor warns, and stops the car when the monitor errs or goes silent. Logic is ROS-free and
+unit-tested (pytest, gtest); GitHub Actions builds and tests both. See
+[docs/autoware_integration.md](docs/autoware_integration.md) and [ros2/README.md](ros2/README.md).
+With `--autoware`, a slice of real **Autoware 2.1.1** drives the car: its trajectory follower
+(MPC + PID) tracks the gated trajectory and its `simple_planning_simulator` moves the vehicle.
+
+<p align="center">
+  <img src="docs/assets/autoware_monitor.gif" alt="Model B on a test route, published through the ROS 2 nodes: the failure probability crosses the alarm threshold, the monitor reports WARN on /diagnostics, the C++ gate switches to CAUTION and then STOP, and the car hits another vehicle during a right turn at a junction, 2.5 s after the first warning" width="640">
+  <br>
+  <sub>Test episode 36 (benchmark v2, seed 0) through the ROS 2 nodes. The monitor raises WARN
+  2.5 s before a collision with another vehicle in a right turn; the gate goes CAUTION, then STOP. Here the gate only observes
+  (<code>follow_gate:=false</code>), so the drive matches the offline evaluation exactly.</sub>
+</p>
+
+```bash
+bash scripts/prepare_autoware_demo.sh      # policy + head, benchmark v2, seed 0
+bash scripts/run_autoware_demo.sh --rviz   # needs ROS 2 Humble + autoware_msgs (see ros2/README.md)
+bash scripts/setup_autoware_slice.sh       # once: build the Autoware 2.1.1 control slice
+bash scripts/run_autoware_demo.sh --autoware --rviz   # Autoware MPC/PID + vehicle model drive the car
+```
+
+<p align="center">
+  <img src="docs/assets/autoware_rviz.gif" alt="RViz2 view of episode 36 driven by Autoware's MPC/PID controller and vehicle model with the gate applied: lanes, route, actors as boxes, the ego coloured by risk level, and the camera, top-down and risk panel; the label goes from OK/NOMINAL to WARN/CAUTION to ERROR/STOP as the car slows before hitting the vehicle in the junction" width="640">
+  <br>
+  <sub>RViz2 with <code>--autoware --rviz</code>: Autoware 2.1.1 (MPC/PID controller and vehicle
+  model) drives, the gate is applied. Ego colour and label follow the monitor (OK → WARN → ERROR)
+  and the gate (NOMINAL → CAUTION → STOP).</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/autoware_slice_observe.gif" alt="Episode 36 under Autoware control with the gate not applied: collision at about 5.3 m/s" width="400">
+  <img src="docs/assets/autoware_slice_act.gif" alt="The same episode with the gate applied: Autoware slows down on CAUTION and brakes on STOP, collision at about 4.8 m/s" width="400">
+  <br>
+  <sub>Left: gate observed only (<code>--observe</code>). Right: gate applied. Over 10 runs each,
+  the gate lowered the median impact speed from 5.3 to 4.7 m/s but did not prevent the collision:
+  STOP comes about 0.5 s before contact. One episode is a demo, not a result; details in
+  <a href="docs/autoware_integration.md#4-real-autoware-control-slice">docs/autoware_integration.md</a>.</sub>
+</p>
 
 ## Simulator and data
 
@@ -420,6 +465,7 @@ committed under `docs/results/`.
 configs/            YAML configs (strictly validated against dataclasses)
 docs/               research plan, architecture, protocol, dataset, results, decisions
 scripts/            env.sh and command-line entry points
+ros2/               ROS 2 packages: Autoware-interface monitor (Python), safety gate (C++)
 src/driveaware/
   core/             contracts (types, frames, timing), config, seeding, logging, hardware
   sim/              simulator interface; lightweight/ = maps, vehicle, traffic, events, camera
@@ -431,7 +477,9 @@ src/driveaware/
   training/         behaviour-cloning trainer; cached-feature trainer for temporal models
   agents/           closed-loop policy agent (observations only, no privileged state)
   evaluation/       open-loop metrics, closed-loop evaluation, paired statistics
-  introspection/    rollout recording, failure labels, features, head, baselines, metrics
+  introspection/    rollout recording, failure labels, features, head, baselines, metrics,
+                    runtime monitor
+  interop/          Autoware frame and trajectory conversion (no ROS imports)
   viz/              replay, video export, result charts
 tests/              CPU-only unit tests
 ```
@@ -450,6 +498,7 @@ Conventions: SI units, radians; ego frame at the rear axle with x forward, y lef
 | [dataset.md](docs/dataset.md) | Expert, collection, labels, validation, expert reference |
 | [results.md](docs/results.md) | Results by phase, with diagnosis |
 | [technical_decisions.md](docs/technical_decisions.md) | Decision log |
+| [autoware_integration.md](docs/autoware_integration.md) | Autoware monitor and safety gate: architecture, safety concept, limits |
 | [environment.md](docs/environment.md) | Hardware/software assessment and measurements |
 
 ## License

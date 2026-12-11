@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python (lint, types, unit tests)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          pip install --upgrade pip
+          pip install torch==2.14.1 torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - run: pytest -q
+
+  ros2:
+    name: ROS 2 Humble (Autoware msgs, C++ safety gate)
+    runs-on: ubuntu-22.04
+    container: ros:humble
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Fetch Autoware message definitions
+        run: git clone --depth 1 https://github.com/autowarefoundation/autoware_msgs.git ws/src/autoware_msgs
+      - name: Build
+        run: |
+          source /opt/ros/humble/setup.bash
+          cd ws
+          colcon build --base-paths src ../repo/ros2 \
+            --packages-up-to driveaware_safety_gate --event-handlers console_cohesion+
+      - name: Test
+        run: |
+          source /opt/ros/humble/setup.bash
+          cd ws
+          colcon test --base-paths src ../repo/ros2 --packages-select driveaware_safety_gate
+          colcon test-result --verbose
