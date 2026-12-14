@@ -5,6 +5,7 @@
 #   bash scripts/run_autoware_demo.sh -p episode:=4 -p loop:=false -p gif_path:=demo.gif
 #   bash scripts/run_autoware_demo.sh --autoware               # real Autoware simulator + controller
 #   bash scripts/run_autoware_demo.sh --autoware --observe     # controller ignores the gate (baseline)
+#   bash scripts/run_autoware_demo.sh --mini [--observe]       # Autoware-style mini stack instead
 #   bash scripts/run_autoware_demo.sh --stop                   # stop leftovers of earlier runs
 # Unknown arguments are passed to the monitor node as ROS arguments.
 # Needs: ROS 2 Humble (ROS_SETUP), autoware_msgs built in AUTOWARE_MSGS_WS, .venv, and the
@@ -14,6 +15,10 @@
 # model: autoware_trajectory_follower_node (MPC lateral + PID longitudinal) tracks the gated
 # trajectory and autoware_simple_planning_simulator moves the car. They come from an Autoware
 # workspace (AUTOWARE_WS, see ros2/README.md); the monitor runs with vehicle:=autoware.
+# --mini: same topics, but the car is driven by the project's own Autoware-style mini stack
+# (mini_vehicle_node + mini_controller_node, Python; pure pursuit + PID, delayed vehicle model)
+# instead of Autoware's nodes. Needs only autoware_control_msgs and autoware_vehicle_msgs in
+# AUTOWARE_MSGS_WS, no Autoware build. It is not Autoware code.
 # Ctrl+C stops every process this script started. With --rviz and loop:=false, RViz stays
 # open after the episode until its window is closed.
 set -eo pipefail
@@ -32,17 +37,18 @@ demo_pids() {
     $2 ~ /\/safety_gate_node$/ ||
     $2 ~ /\/autoware_simple_planning_simulator_node$/ ||
     $2 ~ /\/autoware_trajectory_follower_node\/controller_node_exe$/ ||
-    ($2 ~ /python[0-9.]*$/ && $3 == "-m" && $4 == "driveaware_autoware.monitor_node") ||
+    ($2 ~ /python[0-9.]*$/ && $3 == "-m" && $4 ~ /^driveaware_autoware\.(monitor|mini_controller|mini_vehicle)_node$/) ||
     ($2 ~ /(^|\/)rviz2$/ && $4 ~ /driveaware_autoware\/rviz\/demo\.rviz$/) { print $1 }'
 }
 
-RVIZ=0; RECORD=0; STOP=0; AUTOWARE=0; OBSERVE=0; ARGS=()
+RVIZ=0; RECORD=0; STOP=0; AUTOWARE=0; MINI=0; OBSERVE=0; ARGS=()
 for a in "$@"; do
   case "$a" in
     --rviz) RVIZ=1 ;;
     --record) RECORD=1 ;;
     --stop) STOP=1 ;;
     --autoware) AUTOWARE=1 ;;
+    --mini) MINI=1 ;;
     --observe) OBSERVE=1 ;;
     *) ARGS+=("$a") ;;
   esac
@@ -103,6 +109,15 @@ if [ "$AUTOWARE" = 1 ]; then
   ARGS=(-p follow_gate:=$FOLLOW "${ARGS[@]}")
 fi
 
+if [ "$MINI" = 1 ]; then
+  [ "$AUTOWARE" = 1 ] && { echo "--mini and --autoware are alternatives" >&2; exit 1; }
+  CFG="$ROOT/ros2/driveaware_autoware/config"
+  ARGS=(-p vehicle:=mini "${ARGS[@]}")
+  CTRL_REF="$SAFE_TRAJ"; FOLLOW=true
+  [ "$OBSERVE" = 1 ] && { CTRL_REF="$TRAJ"; FOLLOW=false; }
+  ARGS=(-p follow_gate:=$FOLLOW "${ARGS[@]}")
+fi
+
 PIDS=()
 BAG_PID=""
 cleanup() {
@@ -153,6 +168,24 @@ if [ "$AUTOWARE" = 1 ]; then
     -r "~/output/control_cmd:=/control/command/control_cmd" &
   PIDS+=($!)
 fi
+export PYTHONPATH="$ROOT/ros2/driveaware_autoware:$PYTHONPATH"
+if [ "$MINI" = 1 ]; then
+  "$ROOT/.venv/bin/python" -m driveaware_autoware.mini_vehicle_node --ros-args \
+    -r __node:=simple_planning_simulator \
+    --params-file "$CFG/vehicle_info.param.yaml" --params-file "$CFG/simulator.param.yaml" \
+    -r input/initialpose:=/initialpose3d -r input/initialtwist:=/initialtwist \
+    -r input/ackermann_control_command:=/control/command/control_cmd \
+    -r output/odometry:=/localization/kinematic_state \
+    -r output/acceleration:=/localization/acceleration \
+    -r output/steering:=/vehicle/status/steering_status &
+  PIDS+=($!)
+  "$ROOT/.venv/bin/python" -m driveaware_autoware.mini_controller_node --ros-args \
+    -r __node:=controller \
+    -r "~/input/reference_trajectory:=$CTRL_REF" \
+    -r "~/input/current_odometry:=/localization/kinematic_state" \
+    -r "~/output/control_cmd:=/control/command/control_cmd" &
+  PIDS+=($!)
+fi
 if [ "$RVIZ" = 1 ]; then
   # WSL2: prefer WSLg's X server (:0) with direct rendering; an exported remote DISPLAY
   # (e.g. VcXsrv at the host IP) and LIBGL_ALWAYS_INDIRECT make RViz abort. RVIZ_DISPLAY overrides.
@@ -172,7 +205,6 @@ if [ "$RECORD" = 1 ]; then
 fi
 
 cd "$ROOT"
-export PYTHONPATH="$ROOT/ros2/driveaware_autoware:$PYTHONPATH"
 # Background + wait: the INT/TERM traps fire immediately instead of after the node exits.
 "$ROOT/.venv/bin/python" -m driveaware_autoware.monitor_node --ros-args \
   -p head_checkpoint:="$HEAD" "${ARGS[@]}" &

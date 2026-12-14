@@ -23,6 +23,9 @@ only the world (traffic, pedestrians, signals, failure events) and publishes:
   /control/command/gear_cmd               autoware_vehicle_msgs/GearCommand (DRIVE)
   /system/operation_mode/state            autoware_adapi_v1_msgs/OperationModeState (latched)
 
+``vehicle:=mini`` works the same way with the Autoware-style mini stack (``mini_vehicle_node``,
+``mini_controller_node``) in place of Autoware's nodes; the operation mode is then not sent.
+
 base_link is the rear-axle centre (x forward, y left), the same convention as the policy's ego
 frame. The policy itself still receives only Observations (image, speed, command); pose, map and
 actors are read from the simulator only to play the role of localisation and for visualisation.
@@ -127,9 +130,11 @@ class MonitorNode(Node):
         self.follow_gate = bool(p("follow_gate", False).value)
         # internal: ego simulated here (deterministic, matches the offline evaluation)
         # autoware: ego moved by Autoware's simple_planning_simulator + trajectory_follower
+        # mini: ego moved by the Autoware-style mini stack (mini_vehicle/mini_controller nodes)
         self.vehicle_source = str(p("vehicle", "internal").value)
-        if self.vehicle_source not in ("internal", "autoware"):
-            raise RuntimeError("parameter vehicle must be 'internal' or 'autoware'")
+        if self.vehicle_source not in ("internal", "autoware", "mini"):
+            raise RuntimeError("parameter vehicle must be 'internal', 'autoware' or 'mini'")
+        self.external = self.vehicle_source != "internal"
         self.gate_cap: float | None = None
         if not head_path:
             raise RuntimeError("parameter head_checkpoint is required")
@@ -170,7 +175,7 @@ class MonitorNode(Node):
         mode_qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(String, GATE_MODE_TOPIC, self._on_gate_mode, mode_qos)
         self.create_subscription(Trajectory, "/driveaware/safe_trajectory", self._on_safe, 1)
-        if self.vehicle_source == "autoware":
+        if self.external:
             self._init_autoware_vehicle(latched)
 
         self.get_logger().info(
@@ -182,27 +187,30 @@ class MonitorNode(Node):
     # ------------------------------------------------------------------ Autoware vehicle
     def _init_autoware_vehicle(self, latched: QoSProfile) -> None:
         # Imported here so the internal mode needs only autoware_planning_msgs.
-        from autoware_adapi_v1_msgs.msg import OperationModeState
         from autoware_vehicle_msgs.msg import GearCommand
 
         self._gear_cmd = GearCommand(command=GearCommand.DRIVE)
         self.pub_gear = self.create_publisher(GearCommand, "/control/command/gear_cmd", 1)
         self.pub_initpose = self.create_publisher(PoseWithCovarianceStamped, "/initialpose3d", 1)
         self.pub_inittwist = self.create_publisher(TwistStamped, "/initialtwist", 1)
-        pub_mode = self.create_publisher(
-            OperationModeState, "/system/operation_mode/state", latched
-        )
-        mode = OperationModeState(
-            mode=OperationModeState.AUTONOMOUS,
-            is_autoware_control_enabled=True,
-            is_in_transition=False,
-            is_stop_mode_available=True,
-            is_autonomous_mode_available=True,
-            is_local_mode_available=False,
-            is_remote_mode_available=False,
-        )
-        mode.stamp = self.get_clock().now().to_msg()
-        pub_mode.publish(mode)
+        if self.vehicle_source == "autoware":
+            # Autoware's controller only acts in AUTONOMOUS mode; the mini stack does not ask.
+            from autoware_adapi_v1_msgs.msg import OperationModeState
+
+            pub_mode = self.create_publisher(
+                OperationModeState, "/system/operation_mode/state", latched
+            )
+            mode = OperationModeState(
+                mode=OperationModeState.AUTONOMOUS,
+                is_autoware_control_enabled=True,
+                is_in_transition=False,
+                is_stop_mode_available=True,
+                is_autonomous_mode_available=True,
+                is_local_mode_available=False,
+                is_remote_mode_available=False,
+            )
+            mode.stamp = self.get_clock().now().to_msg()
+            pub_mode.publish(mode)
         self.ext_odom: Odometry | None = None
         self.create_subscription(
             Odometry, "/localization/kinematic_state", self._on_kinematic_state, 1
@@ -322,7 +330,7 @@ class MonitorNode(Node):
 
     # ------------------------------------------------------------------ main loop (10 Hz)
     def _tick(self) -> None:
-        if self.vehicle_source == "autoware":
+        if self.external:
             self._tick_autoware()
             return
         if self.pause:
@@ -388,7 +396,7 @@ class MonitorNode(Node):
             if self.ext_wait % 100 == 0:
                 self.get_logger().warn(
                     "waiting for /localization/kinematic_state at the start pose "
-                    "(is autoware_simple_planning_simulator running?)"
+                    "(is the vehicle simulator running?)"
                 )
             self.ext_ready = self._vehicle_at_start()
             if not self.ext_ready:
@@ -443,7 +451,7 @@ class MonitorNode(Node):
         tr = trajectory_arrays(waypoints, res.privileged.ego_pose, res.observation.speed)
         if speed is not None:  # constant speed along the whole path (e.g. 0 to stop)
             tr.v[:] = speed
-        elif self.vehicle_source == "autoware" and len(tr.v) > 1:
+        elif self.external and len(tr.v) > 1:
             # Autoware's PID tracks the speed of the nearest point, i.e. the first one: give it
             # the planned speed, not the current one, or the car never leaves standstill.
             tr.v[0] = tr.v[1]
@@ -622,7 +630,7 @@ class MonitorNode(Node):
             cv2.LINE_AA,
         )
         gate_txt = f"gate {self.gate_mode}"
-        if self.vehicle_source == "autoware" and not self.follow_gate:
+        if self.external and not self.follow_gate:
             gate_txt += " (not applied)"  # --observe: Autoware tracks the ungated plan
         cv2.putText(bar, gate_txt, (int(w * 0.62), 22), font, 0.55, gate_rgb, 1, cv2.LINE_AA)
         frame = np.ascontiguousarray(np.vstack([frame, bar]))

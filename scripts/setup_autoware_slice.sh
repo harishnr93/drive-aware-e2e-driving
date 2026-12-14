@@ -6,6 +6,8 @@
 #
 #   bash scripts/setup_autoware_slice.sh            # clone (pinned) + build
 #   JOBS=4 bash scripts/setup_autoware_slice.sh     # more parallel compile jobs (needs RAM)
+#   SOURCES_ONLY=1 bash scripts/setup_autoware_slice.sh   # clone + patch only, no build
+# Environment: AUTOWARE_WS, ROS_SETUP (default ~/ros2_humble/install/setup.bash), JOBS.
 #
 # Works without sudo on a plain ROS 2 Humble install (source build or apt):
 #   * GeographicLib, pugixml, glog and range-v3 are built from source into $AUTOWARE_WS/deps/install;
@@ -81,6 +83,12 @@ EOF
 if grep -q "boost/program_options" "$SRC/ext/Lanelet2/lanelet2_validation/src/Cli.cpp"; then
   git -C "$SRC/ext/Lanelet2" apply "$ROOT/ros2/autoware_slice/lanelet2_no_boost_libs.patch"
   echo "patched Lanelet2 (std::filesystem, no boost::program_options)"
+fi
+# SOURCES_ONLY=1: stop here (sources cloned and patched), e.g. to install system packages with
+# rosdep before building (CI does this); a later run without it skips the clones and patches.
+if [ "${SOURCES_ONLY:-0}" = 1 ]; then
+  echo "sources ready in $SRC"
+  exit 0
 fi
 
 # ---------------------------------------------------------------- C++ libraries (no sudo)

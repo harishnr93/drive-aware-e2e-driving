@@ -140,6 +140,20 @@ to WARN pays off against its false-alarm cost.
   vehicle at 4.4 m/s, 2.8 s after the first WARN.</sub>
 </p>
 
+### Autoware-style mini stack (`--mini`)
+
+For machines without the slice, `run_autoware_demo.sh --mini` replaces Autoware's two nodes by
+the project's own `mini_controller_node` and `mini_vehicle_node` (same topics, remaps and
+parameter files; pure pursuit + PID with 0.2 s delay compensation, a vehicle with Autoware's
+dead time and lag). It is **not Autoware code** and is labelled so; it needs only the message
+packages and runs in the fast CI job (`smoke_test.py --mini`). Two lessons from building it:
+Autoware's default pure-pursuit lookahead (2.2 s × v) reaches past the end of the policy's 2 s
+trajectories and cuts corners, so the project controller's lookahead is used; and without delay
+compensation the tracker reacted visibly differently from both the project's controller and
+Autoware's MPC. Its offline twin (`scripts/eval_mini_stack.py`) re-ran Phase 8 over all 450
+paired test episodes: acting on the warning still lowers failures, by 8.7 points [4.2, 13.1]
+instead of 17.3 (`docs/results.md`, "Robustness: Autoware-style actuation").
+
 ## 5. Data path
 
 `scripts/run_autoware_demo.sh --record` writes an MCAP rosbag to `experiments/bags/` with
@@ -166,8 +180,28 @@ a velocity profile. Neither assumes road geometry.
 - `.github/workflows/ci.yml`:
   - **python** job: ruff, ruff format, mypy, pytest on CPU torch;
   - **ros2** job (`ros:humble` container): builds `autoware_planning_msgs` and the gate, then runs
-    the gtest suite through `colcon test`.
+    the gtest suite through `colcon test`;
+  - **autoware-slice** job (`ros:humble` container), so the real-Autoware path cannot break
+    silently: fetches and patches the pinned Autoware 2.1.1 sources
+    (`SOURCES_ONLY=1 scripts/setup_autoware_slice.sh`), installs system packages with `rosdep`
+    for exactly the packages the slice builds, builds the slice with the same script, builds
+    `driveaware_safety_gate` and `driveaware_autoware` against it, and runs a headless
+    closed-loop smoke test (`ros2/autoware_slice/smoke_test.py`): Autoware's simulator and
+    controller with the repo's parameter files, a straight reference at 5 m/s (the car must drive
+    off, > 2 m/s, lateral error < 0.5 m), then the gate's STOP profile (the car must stop,
+    < 0.3 m/s). The workspace (sources, build, install, from-source libraries) is cached with a
+    key on the hash of the setup script and the patches: the first run builds everything
+    (about 1.5–2 h on a hosted runner), later runs rebuild incrementally. The workflow also runs
+    weekly and on demand, to catch drift in the `ros:humble` image and the apt packages.
 - The C++ gate is built with `-Wall -Wextra -Wpedantic -Werror`.
+
+The CI steps run locally the same way (after building the slice once):
+
+```bash
+source ~/ros2_humble/install/setup.bash && source ~/autoware_lite_ws/install/setup.bash
+export LD_LIBRARY_PATH=~/autoware_lite_ws/deps/install/lib:$LD_LIBRARY_PATH
+python3 ros2/autoware_slice/smoke_test.py    # PASS: drive ok … stop ok …
+```
 
 ## 8. Limitations
 

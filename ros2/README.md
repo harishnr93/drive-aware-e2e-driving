@@ -5,7 +5,7 @@ concept and limitations are described in [docs/autoware_integration.md](../docs/
 
 | Package | Language | What it does |
 |---|---|---|
-| `driveaware_autoware` | Python (rclpy) | Runs the simulator with the policy and the introspection head. Publishes the plan as `autoware_planning_msgs/Trajectory` and the failure monitor on `/diagnostics`. |
+| `driveaware_autoware` | Python (rclpy) | Runs the simulator with the policy and the introspection head. Publishes the plan as `autoware_planning_msgs/Trajectory` and the failure monitor on `/diagnostics`. Also holds the Autoware-style mini stack nodes (`--mini`). |
 | `driveaware_safety_gate` | C++17 (rclcpp) | NOMINAL / CAUTION / STOP mode machine. Restricts the trajectory's velocity profile when the monitor warns; stops if the monitor goes silent. |
 
 ## Topics
@@ -31,11 +31,11 @@ project's ego frame.
 ## Setup (once)
 
 ```bash
-# Autoware message packages only (about 1 min)
+# Autoware message packages only (about 2 min; control/vehicle are needed by --mini only)
 mkdir -p ~/autoware_msgs_ws/src && cd ~/autoware_msgs_ws/src
 git clone --depth 1 https://github.com/autowarefoundation/autoware_msgs.git
 cd .. && source ~/ros2_humble/install/setup.bash          # or /opt/ros/humble/setup.bash
-colcon build --packages-up-to autoware_planning_msgs
+colcon build --packages-up-to autoware_planning_msgs autoware_control_msgs autoware_vehicle_msgs
 
 # Policy and introspection head: benchmark v2, seed 0 (resumable, about 1 h incl. .venv)
 cd <repo> && bash scripts/prepare_autoware_demo.sh
@@ -134,6 +134,33 @@ the plan, the gate for the restricted profile), because Autoware's PID uses it a
 without it the STOP profile was tracked at about −0.5 m/s² instead of −2.5 m/s². The first
 point carries the planned speed, not the current one, or the PID would hold the car at standstill.
 
+## Autoware-style mini stack (`--mini`)
+
+A light alternative to the real slice: two small Python nodes of this project take the place of
+Autoware's controller and simulator, with the same topics, remaps and parameter files. It needs
+only the Autoware message packages (`autoware_control_msgs`, `autoware_vehicle_msgs`), no
+Autoware build. **It is not Autoware code**; the real slice above stays the reference.
+
+| Node | Stands in for | What it does |
+|---|---|---|
+| `mini_controller_node` | `autoware_trajectory_follower_node` | pure pursuit on the pose predicted 0.2 s ahead (actuator delay compensation, as Autoware's MPC), PID on the nearest point's speed with its acceleration as feedforward; 30 Hz |
+| `mini_vehicle_node` | `simple_planning_simulator` (`DELAY_STEER_ACC_GEARED`) | 0.1 s dead time and 0.1 s first-order lag on steering and acceleration, steering rate limit, forward gear only, kinematic bicycle; 40 Hz; parameters from `simulator.param.yaml` |
+
+```bash
+bash scripts/run_autoware_demo.sh --mini --rviz -p episode:=36 -p loop:=false   # gate applied
+bash scripts/run_autoware_demo.sh --mini --observe -p episode:=36 -p loop:=false
+python3 ros2/autoware_slice/smoke_test.py --mini    # headless drive/stop check (CI: ros2 job)
+```
+
+The logic lives in `src/driveaware/interop/mini_stack.py` (no ROS, unit-tested). The same code
+also drives the offline evaluator `scripts/eval_mini_stack.py`, which re-runs the Phase 8 arms
+over all test routes with the car moved by the mini stack: deterministic, paired, and free of
+real-time effects (results in `docs/results.md`, "Robustness: Autoware-style actuation").
+
+Real-time runs depend on the machine: on a loaded CPU the monitor can miss its 0.5 s deadline
+and the gate then fails safe to STOP (`monitor silent` in the log). Limit PyTorch's threads
+(`OMP_NUM_THREADS=2`) when other jobs run. For measurements, use the offline evaluator.
+
 ## Tests
 
 ```bash
@@ -143,3 +170,6 @@ colcon test --base-paths <repo>/ros2 --packages-select driveaware_safety_gate &&
 
 Python logic used by the monitor node is tested in `tests/introspection/test_runtime.py` and
 `tests/interop/test_autoware.py`. CI runs both suites (`.github/workflows/ci.yml`).
+The `autoware-slice` CI job builds the Autoware slice with `scripts/setup_autoware_slice.sh`
+and runs the headless closed-loop smoke test `ros2/autoware_slice/smoke_test.py` (simulator +
+controller: drive off, then stop); see `docs/autoware_integration.md`, section 7.

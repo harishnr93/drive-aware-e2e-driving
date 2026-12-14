@@ -22,5 +22,11 @@ setup(
     zip_safe=True,
     description="drive-aware failure monitor on Autoware interfaces",
     license="MIT",
-    entry_points={"console_scripts": ["monitor_node = driveaware_autoware.monitor_node:main"]},
+    entry_points={
+        "console_scripts": [
+            "monitor_node = driveaware_autoware.monitor_node:main",
+            "mini_controller_node = driveaware_autoware.mini_controller_node:main",
+            "mini_vehicle_node = driveaware_autoware.mini_vehicle_node:main",
+        ]
+    },
 )

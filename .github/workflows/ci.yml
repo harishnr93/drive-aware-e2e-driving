@@ -3,6 +3,11 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:
+  # Weekly: the Autoware slice is pinned, but the ros:humble image and the apt packages
+  # rosdep installs are not; a scheduled run catches drift even when the repo is quiet.
+  schedule:
+    - cron: "0 3 * * 1"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,7 +34,7 @@ jobs:
       - run: pytest -q
 
   ros2:
-    name: ROS 2 Humble (Autoware msgs, C++ safety gate)
+    name: ROS 2 Humble (Autoware msgs, C++ safety gate, mini stack)
     runs-on: ubuntu-22.04
     container: ros:humble
     defaults:
@@ -46,10 +51,103 @@ jobs:
           source /opt/ros/humble/setup.bash
           cd ws
           colcon build --base-paths src ../repo/ros2 \
-            --packages-up-to driveaware_safety_gate --event-handlers console_cohesion+
+            --packages-up-to driveaware_safety_gate autoware_control_msgs autoware_vehicle_msgs \
+            --event-handlers console_cohesion+
       - name: Test
         run: |
           source /opt/ros/humble/setup.bash
           cd ws
           colcon test --base-paths src ../repo/ros2 --packages-select driveaware_safety_gate
           colcon test-result --verbose
+      - name: Mini stack closed-loop smoke test (Autoware-style nodes, headless)
+        timeout-minutes: 5
+        run: |
+          source /opt/ros/humble/setup.bash && source ws/install/setup.bash
+          python3 repo/ros2/autoware_slice/smoke_test.py --mini
+
+  # Real Autoware 2.1.1 control slice (simple_planning_simulator + trajectory follower, MPC/PID)
+  # built by scripts/setup_autoware_slice.sh, the repo packages built against it, and a headless
+  # closed-loop smoke test (ros2/autoware_slice/smoke_test.py). Runs on every push and PR so the
+  # Autoware path cannot break silently; the first build takes ~1.5-2 h on a hosted runner, later
+  # runs restore the cached workspace (keyed on the script and patches) and rebuild incrementally.
+  autoware-slice:
+    name: Autoware slice (build + closed-loop smoke test)
+    runs-on: ubuntu-22.04
+    container: ros:humble
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_SETUP: /opt/ros/humble/setup.bash
+      JOBS: "3"
+      ROS_DOMAIN_ID: "42"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      # In a container job ${{ github.workspace }} is the host path; $GITHUB_WORKSPACE is the
+      # path inside the container, so the workspace location is set at run time.
+      - name: Set workspace path
+        run: echo "AUTOWARE_WS=$GITHUB_WORKSPACE/autoware_ws" >> "$GITHUB_ENV"
+      - name: Restore Autoware workspace
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            autoware_ws/src
+            autoware_ws/build
+            autoware_ws/install
+            autoware_ws/deps
+          key: autoware-slice-humble-${{ hashFiles('repo/scripts/setup_autoware_slice.sh', 'repo/ros2/autoware_slice/*.patch') }}
+      - name: Fetch and patch sources (pinned)
+        run: SOURCES_ONLY=1 bash repo/scripts/setup_autoware_slice.sh
+      - name: Install system dependencies (rosdep)
+        run: |
+          source "$ROS_SETUP"
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends cmake git libeigen3-dev libboost-dev \
+            libboost-serialization-dev libboost-date-time-dev libboost-regex-dev
+          rosdep update --rosdistro humble
+          # Only the packages the slice builds (colcon honours the COLCON_IGNOREs the script sets).
+          mapfile -t pkgs < <(cd "$AUTOWARE_WS" && colcon list --base-paths src --paths-only \
+            --packages-up-to autoware_simple_planning_simulator autoware_trajectory_follower_node)
+          # -r: keys rosdep cannot resolve are reported, not fatal; a dependency that is really
+          # missing fails the build step below with the package that needs it.
+          (cd "$AUTOWARE_WS" && rosdep install -y -r --rosdistro humble --ignore-src \
+            --from-paths "${pkgs[@]}") || echo "::warning::rosdep could not resolve some keys"
+          rosdep install -y -r --rosdistro humble --ignore-src --from-paths repo/ros2 \
+            --skip-keys "rviz2 autoware_planning_msgs" \
+            || echo "::warning::rosdep could not resolve some keys (repo packages)"
+      - name: Build Autoware slice
+        run: bash repo/scripts/setup_autoware_slice.sh
+      - name: Save Autoware workspace
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            autoware_ws/src
+            autoware_ws/build
+            autoware_ws/install
+            autoware_ws/deps
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: Check Autoware executables
+        run: |
+          source "$ROS_SETUP" && source "$AUTOWARE_WS/install/setup.bash"
+          ros2 pkg executables autoware_trajectory_follower_node | grep -q controller_node_exe
+          test -x "$AUTOWARE_WS/install/autoware_simple_planning_simulator/lib/autoware_simple_planning_simulator/autoware_simple_planning_simulator_node"
+      - name: Build repo ROS 2 packages against the slice
+        run: |
+          source "$ROS_SETUP" && source "$AUTOWARE_WS/install/setup.bash"
+          mkdir -p repo_ws && cd repo_ws
+          colcon build --base-paths ../repo/ros2 \
+            --packages-select driveaware_safety_gate driveaware_autoware \
+            --event-handlers console_cohesion+
+          colcon test --base-paths ../repo/ros2 --packages-select driveaware_safety_gate
+          colcon test-result --verbose
+      - name: Closed-loop smoke test (simulator + controller, headless)
+        timeout-minutes: 5
+        run: |
+          source "$ROS_SETUP" && source "$AUTOWARE_WS/install/setup.bash"
+          export LD_LIBRARY_PATH="$AUTOWARE_WS/deps/install/lib:$LD_LIBRARY_PATH"
+          python3 repo/ros2/autoware_slice/smoke_test.py

@@ -71,6 +71,8 @@ class FeatureSplit:
         self.speed = torch.from_numpy(f["speed"].astype(np.float32)).to(device)
         self.command = torch.from_numpy(f["command"].astype(np.int64)).to(device)
         self.waypoints = torch.from_numpy(np.nan_to_num(f["waypoints"])).to(device)
+        tp = f["target_point"] if "target_point" in f else np.zeros((len(f["speed"]), 2))
+        self.target_point = torch.from_numpy(np.nan_to_num(tp).astype(np.float32)).to(device)
         ep_start = ds.episode_start[f["episode_index"]]
         self.ep_start = torch.from_numpy(ep_start).to(device)
         self.indices = torch.from_numpy(ds.indices).to(device)
@@ -79,7 +81,13 @@ class FeatureSplit:
         offsets = stride * torch.arange(history - 1, -1, -1, device=g.device)
         idx = g[:, None] - offsets[None]  # [B, H], oldest first
         idx = torch.maximum(idx, self.ep_start[g][:, None])  # pad with the episode's first frame
-        return self.feats[idx], self.speed[idx], self.command[g], self.waypoints[g]
+        return (
+            self.feats[idx],
+            self.speed[idx],
+            self.command[g],
+            self.waypoints[g],
+            self.target_point[g],
+        )
 
 
 @torch.no_grad()
@@ -90,8 +98,8 @@ def evaluate_features(
     preds, targets, cmds, speeds = [], [], [], []
     for s in range(0, len(split.indices), batch):
         g = split.indices[s : s + batch]
-        feats, speed, cmd, wp = split.gather(g, history, stride)
-        preds.append(model.forward_features(feats, speed, cmd).float().cpu())
+        feats, speed, cmd, wp, tp = split.gather(g, history, stride)
+        preds.append(model.forward_features(feats, speed, cmd, tp).float().cpu())
         targets.append(wp.cpu())
         cmds.append(cmd.cpu())
         speeds.append(speed[:, -1].cpu())
@@ -166,12 +174,12 @@ def train_temporal(cfg: TrainConfig, run_dir: Path) -> dict:
         running = 0.0
         for k in range(steps_per_epoch):
             g = train.indices[pick[k * batch_size : (k + 1) * batch_size]]
-            feats, speed, cmd, wp = train.gather(g, cfg.history, cfg.history_stride)
+            feats, speed, cmd, wp, tp = train.gather(g, cfg.history, cfg.history_stride)
             if cfg.temporal.probabilistic:
-                mean, scale = model.forward_dist(feats, speed, cmd)
+                mean, scale = model.forward_dist(feats, speed, cmd, tp)
                 loss = laplace_nll(mean, scale, wp)
             else:
-                loss = nn.functional.l1_loss(model.forward_features(feats, speed, cmd), wp)
+                loss = nn.functional.l1_loss(model.forward_features(feats, speed, cmd, tp), wp)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(trainable, cfg.grad_clip)
@@ -224,16 +232,18 @@ def measure_temporal_latency(
     img = torch.randint(0, 255, (1, history, 96, 160, 3), dtype=torch.uint8, device=device)
     speed = torch.zeros(1, history, device=device)
     cmd = torch.zeros(1, dtype=torch.long, device=device)
+    tp = torch.zeros(1, 2, device=device) if model.cfg.target_point else None
     feats = model.encode_frames(img[0]).unsqueeze(0)
     out = {}
     for name, fn in (
-        ("full_history_forward", lambda: model(img, speed, cmd)),
+        ("full_history_forward", lambda: model(img, speed, cmd, tp)),
         (
             "incremental_step",
             lambda: model.forward_features(
                 torch.cat([feats[:, 1:], model.encode_frames(img[0, -1:]).unsqueeze(0)], 1),
                 speed,
                 cmd,
+                tp,
             ),
         ),
     ):

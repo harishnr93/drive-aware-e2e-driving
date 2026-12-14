@@ -7,7 +7,9 @@ Layout of ``<root>/<split>/``:
     episodes.json          per-episode metadata incl. [start, end) frame ranges
 
 Every frame is kept (so temporal models can gather history), and ``label_valid`` marks which
-frames may be used as training samples.
+frames may be used as training samples. Expert episodes are labelled from their own future
+poses; DAgger episodes (``data/dagger.py``) carry expert labels in ``label_waypoints`` instead,
+because the trajectory actually driven there is the policy's, not the expert's.
 """
 
 from __future__ import annotations
@@ -36,7 +38,13 @@ FRAME_FIELDS = (
 )
 
 
-def consolidate_split(split_dir: str | Path, timing: TimingConfig = TimingConfig()) -> dict:
+def consolidate_split(
+    split_dir: str | Path,
+    timing: TimingConfig = TimingConfig(),
+    target_points: dict[str, np.ndarray] | None = None,
+) -> dict:
+    """``target_points`` supplies per-frame target points (by episode file name) for episodes
+    recorded before the simulator produced them (see scripts/add_target_points.py)."""
     split_dir = Path(split_dir)
     files = sorted((split_dir / "episodes").glob("*.npz"))
     if not files:
@@ -61,7 +69,17 @@ def consolidate_split(split_dir: str | Path, timing: TimingConfig = TimingConfig
                 split_dir / "images.npy", mode="w+", dtype=np.uint8, shape=(total, h, w, 3)
             )
         images[start : start + n] = ep["images"]
-        valid = label_validity(ep["perturbed"], n, stride, num)
+        if "label_waypoints" in ep:  # DAgger: expert labels from a cloned simulator
+            labels = ep["label_waypoints"].astype(np.float32)
+            valid = np.isfinite(labels).all(axis=(1, 2))
+        else:
+            valid = label_validity(ep["perturbed"], n, stride, num)
+            labels = all_waypoints(ep["ego_pose"], valid, stride, num)
+        tp = ep.get("target_point")
+        if tp is None and target_points is not None:
+            tp = target_points.get(f.name)
+        if tp is not None:
+            fields.setdefault("target_point", []).append(np.asarray(tp, np.float32))
         fields["episode_index"].append(np.full(n, i, dtype=np.int32))
         fields["frame_index"].append(np.arange(n, dtype=np.int32))
         fields["timestamp"].append(ep["timestamp"])
@@ -72,13 +90,15 @@ def consolidate_split(split_dir: str | Path, timing: TimingConfig = TimingConfig
         fields["applied_action"].append(ep["applied_action"])
         fields["perturbed"].append(ep["perturbed"])
         fields["label_valid"].append(valid)
-        fields["waypoints"].append(all_waypoints(ep["ego_pose"], valid, stride, num))
+        fields["waypoints"].append(labels)
         meta.update(
             {"file": f.name, "start": start, "end": start + n, "num_labelled": int(valid.sum())}
         )
         start += n
     images.flush()
     del images
+    if len(fields.get("target_point", [])) not in (0, len(files)):
+        raise ValueError("either all or no episodes of a split must have target points")
     arrays = {k: np.concatenate(v) for k, v in fields.items()}
     np.savez(split_dir / "frames.npz", **arrays)
     summary = {

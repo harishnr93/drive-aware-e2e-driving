@@ -87,7 +87,7 @@ def test_feature_gather_is_causal_and_padded():
     ds = _FakeDS()
     feats = np.arange(30, dtype=np.float32)[:, None].repeat(4, axis=1)
     split = FeatureSplit(ds, feats, torch.device("cpu"))
-    f, speed, _, _ = split.gather(torch.tensor([13, 25, 2]), history=4, stride=2)
+    f, speed, _, _, _ = split.gather(torch.tensor([13, 25, 2]), history=4, stride=2)
     # frame 13 is the 2nd frame of episode 1 (start 12): history 7,9,11,13 -> padded to 12
     assert speed[0].tolist() == [12.0, 12.0, 12.0, 13.0]
     assert speed[1].tolist() == [19.0, 21.0, 23.0, 25.0]

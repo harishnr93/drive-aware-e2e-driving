@@ -72,6 +72,8 @@ class Observation:
     image: np.ndarray  # uint8 [H, W, 3] RGB
     speed: float  # m/s, ego longitudinal speed
     command: Command
+    # Next GPS-style route point in the ego frame, metres (sim/lightweight/navigation.py).
+    target_point: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         if self.image.dtype != np.uint8 or self.image.ndim != 3 or self.image.shape[2] != 3:

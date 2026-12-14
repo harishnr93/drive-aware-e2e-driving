@@ -65,6 +65,12 @@ Format: decision, alternatives considered, rationale. Status values: **accepted*
 | D58 | Monitor node runs under the project venv with ROS paths added | colcon-installed Python node | torch lives in the venv; ROS is built against the same Python 3.10 and NumPy 2.x | accepted |
 | D59 | Real Autoware control as a slice of release 2.1.1: `autoware_trajectory_follower_node` (MPC + PID) and `autoware_simple_planning_simulator`, built from source with pinned versions; PCL and the Boost filesystem/program_options libraries patched out | full Autoware (D54); own Autoware-style mini stack | Puts the gate on Autoware's real control path within 7.4 GiB RAM and without sudo. The world (camera, actors, events) stays in the lightweight simulator, which takes the ego pose from Autoware (`step_external`) | accepted (prototype) |
 | D60 | Trajectory contract for Autoware's controller: `acceleration_mps2` consistent with the speeds (filled by the gate after restriction), first point carries the planned speed | velocities only | The PID uses the acceleration as feedforward and tracks the nearest point's speed; without both, STOP was tracked at about −0.5 m/s² and the car would not leave standstill | accepted |
+| D61 | Phase 8 reaction = target-speed cap only (CAUTION immediately on alarm, release after 1 s off), same rule as the C++ gate; the predicted path is never changed | re-plan around the hazard; blend paths | One reaction semantics in simulation and in the Autoware gate; isolates the effect of the warning from any planning change | accepted |
+| D62 | H4 control = constant slowdown matched to D's mean speed (interpolated over k, checked on the selection set, refined once) | unmatched slowdown; no slowdown control | Separates "acting on the warning" from "driving slower". Slowing this policy compounds (it conditions on its own speed), so the k grid was refined near 1 (deviation log) | accepted |
+| D63 | Triggers compared at the same frame-level false-alarm budget on intro_cal, not the same raw threshold | same probability threshold | Calibrated probabilities of different predictors are not equally sharp; a common FPR equalises the alarm cost | accepted |
+| D64 | Phase 9 navigation input: sparse GPS-style target point (every 25 m of route, next one ≥ 5 m ahead, ego frame), in addition to the command | dense route polyline; no target point | Says where the route goes without giving away the lane centreline; assumes noise-free localisation (stated limitation) | accepted |
+| D65 | Phase 9 DAgger labels from a simulator snapshot: the expert drives the 2 s label horizon in a second, non-rendering simulator restored to the visited state; brief expert takeover near failure (HG-DAgger style) | label from the policy's own future; per-step β mixing | Same label definition as behaviour cloning, exact (snapshot restore verified bit-identical), about 0.2 s per label | accepted |
+| D66 | Autoware-style mini stack (`--mini`) next to the real slice: own Python nodes `mini_vehicle_node` (delayed first-order steer/acceleration, forward gear, kinematic bicycle) and `mini_controller_node` (pure pursuit with the project controller's lookahead and 0.2 s delay compensation, + PID with acceleration feedforward), same topics, remaps and parameter files; ROS-free core in `interop/mini_stack.py` | only the real slice (D59) | The slice takes 30–40 min to build locally and about 1.5–2 h in CI. The mini stack needs only the message packages, runs in the fast CI job and on any ROS 2 machine. It is not Autoware code and is labelled so; the real slice stays the reference | accepted |
 
 ## Rejected or deferred ideas
 
@@ -72,5 +78,5 @@ Format: decision, alternatives considered, rationale. Status values: **accepted*
   they are not needed for the research question.
 - **Feeding past actions to the policy:** worsens copycat behaviour. Speed is the only
   ego-motion input.
-- **Target-point conditioning (TransFuser-style):** possible later ablation. The primary
-  contract uses discrete commands, as specified.
+- **Target-point conditioning (TransFuser-style):** adopted in Phase 9 (D64) as an additional
+  input; the command stays.

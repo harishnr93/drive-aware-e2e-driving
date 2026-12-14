@@ -227,7 +227,9 @@ def test_stall_and_timeout():
 
 def test_privileged_not_in_observation():
     res = LightweightDrivingSim(SimConfig(render=False)).reset(ScenarioSpec(0, 0, 0))
-    assert set(vars(res.observation)) == {"timestamp", "frame_id", "image", "speed", "command"}
+    fields = {"timestamp", "frame_id", "image", "speed", "command", "target_point"}
+    assert set(vars(res.observation)) == fields
+    assert res.observation.target_point.shape == (2,)  # navigation only (see test_types)
 
 
 # ---------------------------------------------------------------- external ego (Autoware)

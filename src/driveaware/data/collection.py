@@ -87,7 +87,7 @@ def collect_episode(
     )
     images, timestamps, speed, command, poses, steer_angle = [], [], [], [], [], []
     expert_actions, applied_actions, perturbed = [], [], []
-    route_progress, route_lateral, target_speed = [], [], []
+    route_progress, route_lateral, target_speed, target_point = [], [], [], []
     events: list[tuple[int, int, float]] = []
 
     def record(r) -> None:
@@ -100,6 +100,7 @@ def collect_episode(
         steer_angle.append(p.ego_steer)
         route_progress.append(p.route_progress)
         route_lateral.append(p.route_lateral)
+        target_point.append(r.observation.target_point)
 
     record(res)
     while not res.done:
@@ -126,6 +127,7 @@ def collect_episode(
         "ego_steer": np.asarray(steer_angle, dtype=np.float32),
         "route_progress": np.asarray(route_progress, dtype=np.float32),
         "route_lateral": np.asarray(route_lateral, dtype=np.float32),
+        "target_point": np.asarray(target_point, dtype=np.float32),
         # Per-frame actions; the final frame has none (NaN / False).
         "expert_action": np.asarray(expert_actions + [nan3], dtype=np.float32),
         "applied_action": np.asarray(applied_actions + [nan3], dtype=np.float32),

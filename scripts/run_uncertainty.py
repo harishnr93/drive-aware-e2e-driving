@@ -147,7 +147,7 @@ def split_inputs(split: FeatureSplit):
     g = split.indices
     feats, speeds, cmds, labels = [], [], [], []
     for s in range(0, len(g), 20000):
-        f, sp, c, wp = split.gather(g[s : s + 20000], H, STRIDE)
+        f, sp, c, wp, _ = split.gather(g[s : s + 20000], H, STRIDE)
         feats.append(f.cpu())
         speeds.append(sp.cpu())
         cmds.append(c.cpu())

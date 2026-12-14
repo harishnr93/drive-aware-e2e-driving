@@ -33,6 +33,7 @@ from driveaware.core.types import ControlCommand, Event, EventType, Observation
 from driveaware.sim.interface import PrivilegedState, StepResult
 from driveaware.sim.lightweight import agents as ag
 from driveaware.sim.lightweight.geometry import boxes_overlap
+from driveaware.sim.lightweight.navigation import target_point
 from driveaware.sim.lightweight.renderer import CameraConfig, CameraRenderer, SignalHeadView
 from driveaware.sim.lightweight.roadmap import RoadMap, SignalState, generate_map
 from driveaware.sim.lightweight.route import Route, build_route, random_lane_walk
@@ -456,7 +457,8 @@ class LightweightDrivingSim:
         else:
             image = np.zeros((self.cfg.camera.height, self.cfg.camera.width, 3), np.uint8)
         command = ep.route.command_at(st.route_s)
-        obs = Observation(st.t, st.step, image, float(st.ego.v), command)
+        tp = target_point(ep.route, st.route_s, pose)
+        obs = Observation(st.t, st.step, image, float(st.ego.v), command, tp)
         fp = vehicle_footprint(st.ego, self.cfg.vehicle)
         next_stop = None
         if st.next_stop_index < len(ep.route.stop_lines):

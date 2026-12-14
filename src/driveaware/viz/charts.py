@@ -74,6 +74,12 @@ ENTITY_SLOT = {
     "Ensemble + Laplace": 0,
     "Introspection + uncertainty": 5,
     "Prediction error (ADE)": 7,
+    # Phase 8 arms (the policy is model B; triggers reuse their Phase 6 colours)
+    "Policy (C)": 2,
+    "Introspection + planner (D)": 4,
+    "Matched slowdown (S)": 3,
+    "Heuristic + planner (H)": 5,
+    "Oracle + planner (O)": 7,
 }
 
 
@@ -596,5 +602,69 @@ def version_bars(
         if caption:
             fig.text(0.02, 0.01, caption, color=t["muted"], fontsize=7)
         fig.tight_layout(rect=(0, 0.04 if caption else 0, 1, 0.94))
+        fig.savefig(out.with_name(f"{out.stem}_{mode}.png"), facecolor=t["surface"])
+        plt.close(fig)
+
+
+def tradeoff_scatter(
+    points: list[dict],
+    reference: dict,
+    out: Path,
+    title: str,
+    caption: str = "",
+) -> None:
+    """Cost-benefit of operating points. points: {"label", "group", "marker", "x", "y",
+    "chosen"}; x = interventions per km, y = failure-episode rate (%). Colour = group (FPR),
+    marker = response; ``reference`` = {"label", "y"} drawn as a horizontal line."""
+    groups = list(dict.fromkeys(p["group"] for p in points))
+    for mode, t in THEMES.items():
+        fig, (ax,) = _figure(t, 1, 6.8, 3.9)
+        ax.grid(axis="x", color=t["grid"], linewidth=0.8)
+        ax.axhline(reference["y"], color=t["muted"], linewidth=1.2, linestyle="--")
+        ax.annotate(
+            reference["label"],
+            (0, reference["y"]),
+            xytext=(4, 4),
+            textcoords="offset points",
+            fontsize=8,
+            color=t["ink2"],
+        )
+        for p in points:
+            color = t["series"][groups.index(p["group"])]
+            ax.plot(
+                p["x"],
+                p["y"],
+                p["marker"],
+                color=color,
+                markersize=11 if p.get("chosen") else 8,
+                markeredgecolor=t["ink"] if p.get("chosen") else t["surface"],
+                markeredgewidth=1.6 if p.get("chosen") else 1,
+            )
+            ax.annotate(
+                p["label"],
+                (p["x"], p["y"]),
+                xytext=(7, (-11, 4, -3)[groups.index(p["group"]) % 3]),
+                textcoords="offset points",
+                fontsize=7.5,
+                color=t["ink2"],
+            )
+        handles = [
+            plt.Line2D([], [], marker="o", linestyle="", color=t["series"][i], label=g)
+            for i, g in enumerate(groups)
+        ]
+        leg = ax.legend(handles=handles, frameon=False, fontsize=8, loc="lower right")
+        for txt in leg.get_texts():
+            txt.set_color(t["ink2"])
+        ys = [p["y"] for p in points] + [reference["y"]]
+        ax.set_ylim(min(ys) - 4, max(ys) + 4)
+        ax.set_xlim(0, max(p["x"] for p in points) * 1.25)
+        ax.set_xlabel(
+            "Interventions per km (cap actually lowered the target)", color=t["ink2"], fontsize=9
+        )
+        ax.set_title("Episodes with a failure (%)", color=t["ink"], fontsize=10, loc="left")
+        fig.suptitle(title, color=t["ink"], fontsize=11, x=0.02, ha="left")
+        if caption:
+            fig.text(0.02, 0.01, caption, color=t["muted"], fontsize=7)
+        fig.tight_layout(rect=(0, 0.04, 1, 0.95))
         fig.savefig(out.with_name(f"{out.stem}_{mode}.png"), facecolor=t["surface"])
         plt.close(fig)

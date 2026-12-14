@@ -40,7 +40,9 @@ results are below.</sub>
 | 6 | Failure prediction (introspection) with heuristic and privileged baselines | done |
 | 7 | Trajectory uncertainty: MC dropout, Laplace head, deep ensemble | done |
 | v2 | Pre-registered benchmark redesign (realistic junctions and signals); Phases 3–7 re-run | done |
-| 8–12 | Risk adaptation, robustness, CARLA, report | not started |
+| 8 | Risk-adaptive control (H4): introspection → speed cap, matched-slowdown control, pre-registered | done |
+| 9 | Competent driver: GPS-style target points + DAgger (expert labels from simulator snapshots); monitor re-tested on it | done (driver: 3 seeds; monitor: seed 0) |
+| 10–12 | Robustness, CARLA, report | not started |
 | — | Autoware interfaces: ROS 2 failure monitor (Python) + safety gate (C++), CI; real Autoware 2.1.1 control slice | prototype |
 
 ### Autoware runtime monitor (prototype)
@@ -119,6 +121,69 @@ the policy sees (160×96, upscaled). Right: the top-down debug view.</sub></td>
 All numbers are on held-out `test_id` maps. All agents drive the same scenarios, and learned
 models are reported as the mean ± sd over 3 training seeds. Full tables, paired statistics and
 diagnoses are in [docs/results.md](docs/results.md).
+
+### Phase 9: a competent driver. DAgger fixes the compounding error.
+
+Every earlier result came with one caveat: the policy failed in 96% of test episodes. Phase 9
+retrains it with **DAgger**. The policy drives; each visited state gets the expert's own 2 s
+trajectory as a label, computed by restoring a simulator snapshot in a second simulator. A
+sparse GPS-style **target point** is added as an input.
+
+| test_id, 150 paired routes, seed 0 | Route completion | Episodes with a failure | Driving score |
+|---|---|---|---|
+| Model B (Phase 5) | 0.373 | 96.0% | 0.299 |
+| Target point only (iteration 0) | 0.415 | 94.0% | 0.326 |
+| **DAgger, 3 iterations** | **0.965** | **12.0%** | **0.942** |
+
+Completion +0.59 [+0.54, +0.64] over model B (paired 95% CI), at the same mean speed. The
+target point alone barely helps; recovering from its own mistakes was the missing piece.
+
+**Acting on the warning still helps on this driver, with a milder response** (exploratory,
+seed 0): capping the speed at 3 m/s on an alarm cuts failing episodes from 12.0% to 4.7%
+(−7.3 [−12.7, −2.0] points) and collisions from 4.7% to 0.7%; stopping at the Phase 8
+threshold no longer helps (too many false alarms on a rarely failing driver).
+Details: [docs/results.md](docs/results.md#phase-9--a-competent-driver-target-points--dagger).
+
+### Phase 8: does acting on the warning reduce failures? Yes, by timing, not by speed.
+
+The introspection head now drives a **risk-adaptive planner**: on an alarm the target speed is
+capped (here: stop) until the alarm has been off for 1 s; the path is never changed. The
+operating point was chosen on validation, and a **constant slowdown matched to the same mean
+speed** separates "reacting to the warning" from "driving slower"
+([protocol](docs/phase8_protocol.md), written before any episode).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/risk_adaptive_phase8_dark.png">
+    <img src="docs/assets/risk_adaptive_phase8_light.png" alt="Three panels over 450 paired test episodes: episodes with a failure 95.8 percent for the policy, 78.4 for introspection plus planner, 98.0 for the matched slowdown, 96.0 for the heuristic trigger and 96.2 for the oracle trigger; driving score 0.31, 0.49, 0.27, 0.28, 0.28; mean speed 4.34, 2.24, 2.14, 3.06, 2.93 m/s" width="900">
+  </picture>
+</p>
+
+| test_id, 450 paired episodes | Failure episodes | Driving score | Mean speed |
+|---|---|---|---|
+| Policy (C) | 95.8% | 0.31 | 4.34 m/s |
+| **Introspection + planner (D)** | **78.4%** | **0.49** | 2.24 m/s |
+| Matched slowdown (S) | 98.0% | 0.28 | 2.14 m/s |
+| Heuristic / oracle trigger + planner | 96.0% / 96.2% | 0.28 / 0.28 | 3.06 / 2.93 m/s |
+| **D − C, D − S** (95% CI) | **−17.3 [−20.9, −13.8], −19.6 [−23.3, −15.8] points** | | |
+
+- **H4 is supported.** At the same mean speed, slowing down everywhere does not help at all;
+  slowing down when the head warns does. With the same false-alarm budget, the heuristic and
+  privileged-oracle triggers do not help either.
+- **But a mild slowdown gets most of the way.** Driving 2.5–5% slower everywhere (exploratory)
+  cuts failures by 14–15 points with fewer collisions; D's remaining edge over it is 2–4 points
+  and not always significant
+  ([details](docs/results.md#milder-constant-slowdowns-exploratory-test-450-paired-episodes)).
+- **Robust to Autoware-style actuation.** With a pure-pursuit/PID tracker and a vehicle with
+  0.1 s dead time and lag (the `--mini` stack), D still cuts failures by 8.7 [4.2, 13.1] points
+  vs C and 17.6 vs the matched slowdown
+  ([details](docs/results.md#robustness-autoware-style-actuation-mini-stack-exploratory)).
+- **The price is a different failure mode and many interventions.** Off-road exits fall from
+  55% to 4% of episodes and red-light violations from 40% to 2%, but half of D's episodes
+  end in a stall (stopped, alarm does not clear). The car is in CAUTION 38% of the time.
+- **Reacting earlier does not pay off:** a looser threshold multiplies unnecessary
+  interventions and loses most of the benefit
+  ([cost–benefit of all 9 operating points](docs/results.md#earlier-or-stronger-reaction-exploratory-all-9-operating-points-on-test)).
 
 ### Benchmark v2: does a more realistic world fix the policy? No, but the findings replicate.
 
@@ -382,9 +447,16 @@ constant-velocity extrapolation. But it drives poorly: on the original 50-route 
 
 1. ~~**Junction appearance (simulator v2)**~~: done and pre-registered. It did not improve
    driving (see above); both benchmarks stay reported.
-2. **DAgger** with the expert as the labeller. This is the pre-registered fallback and targets
-   the compounding error that v2 did not fix.
-3. **Route target-point conditioning** in addition to discrete commands (TransFuser-style).
+2. ~~**DAgger** with the expert as the labeller~~: done (Phase 9): completion 0.978 ± 0.012,
+   failure episodes 8.9 ± 3.4% over 3 seeds.
+3. ~~**Route target-point conditioning**~~: done; alone it barely helps (+0.04 completion).
+4. **Does the monitor still work on the competent driver?** Partly (seed 0): it still ranks
+   danger well (AUROC 0.95 from only 19 training failures, +0.15 over heuristics), but with
+   failures now rare PR-AUC falls from 0.82 to 0.11 and the pre-registered threshold gives
+   about 20 false alarms per km. A stricter threshold (1% FPR) warns 85% of events with
+   3 false alarms/km (exploratory). Acting on it with a 3 m/s cap cuts failing episodes
+   from 12% to 4.7% (exploratory, picked on test). Open: more failure data, a
+   validation-selected rerun over 3 seeds.
 
 ## Installation (Ubuntu 22.04 / WSL2, Python 3.10)
 
@@ -442,6 +514,15 @@ python scripts/summarize_introspection.py --run-dir experiments/<ts>_introspecti
 python scripts/summarize_uncertainty.py --run-dir experiments/<ts>_uncertainty_v2 \
     --out docs/results/phase7_uncertainty_v2.json
 python scripts/compare_benchmarks.py && python scripts/make_figures.py benchmark
+
+# Phase 8: risk-adaptive control (pre-registered in docs/phase8_protocol.md; ~6 h, resumable)
+python scripts/run_phase8.py --seeds 0 1 2 --workers 8
+cp experiments/<ts>_phase8/results.json docs/results/phase8_risk_adaptive.json
+python scripts/make_figures.py phase8 --summary docs/results/phase8_risk_adaptive.json
+
+# Phase 9: competent driver (target points + DAgger; resumable)
+python scripts/add_target_points.py data/expert_v2/train data/expert_v2/val
+python scripts/run_dagger.py --seeds 0 --iters 3 --routes 120 --workers 8
 
 python scripts/make_figures.py sim                        # README figures
 python scripts/make_figures.py charts --report experiments/<ts>_closed_loop_test_id/report.json

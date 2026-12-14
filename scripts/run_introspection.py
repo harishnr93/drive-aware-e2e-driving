@@ -57,6 +57,9 @@ class IntrospectionRunConfig:
 
 EVAL_CONFIG = REPO_ROOT / "configs/evaluation/closed_loop.yaml"
 SUFFIX = ""  # run-name suffix of the policies under study ("" = v1, "_v2" = benchmark v2)
+# Policy run-name pattern; "{seed}" is filled in. Default: model B of the benchmark (SUFFIX).
+# Phase 9 points it at the DAgger policy, e.g. "*_model_b_dagger_i3_seed{seed}".
+POLICY_GLOB = ""
 
 
 def scenarios(name: str) -> list[ScenarioSpec]:
@@ -124,7 +127,8 @@ def paired_metric_difference(y_eps, pa_eps, pb_eps, fn, n=1000, seed=0) -> dict:
 
 def run_seed(seed: int, workers: int, out_dir: Path, log) -> dict:
     seed_everything(seed)
-    b_run = sorted(REPO_ROOT.glob(f"experiments/*_model_b_h4{SUFFIX}_seed{seed}"))[-1]
+    pattern = POLICY_GLOB.format(seed=seed) if POLICY_GLOB else f"*_model_b_h4{SUFFIX}_seed{seed}"
+    b_run = sorted(REPO_ROOT.glob(f"experiments/{pattern}"))[-1]
     a_run = sorted(REPO_ROOT.glob(f"experiments/*_model_a{SUFFIX}_seed{seed}"))[-1]
     agent = AgentSpec("policy", str(b_run / "best.pt"))
     eps: dict[str, list[dict]] = {}
@@ -337,16 +341,22 @@ def run_seed(seed: int, workers: int, out_dir: Path, log) -> dict:
 
 
 def main() -> None:
-    global EVAL_CONFIG, SUFFIX
+    global EVAL_CONFIG, SUFFIX, POLICY_GLOB
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--eval-config", default=str(EVAL_CONFIG))
     parser.add_argument("--suffix", default="", help='policy run-name suffix, e.g. "_v2"')
+    parser.add_argument(
+        "--policy-glob",
+        default="",
+        help='policy run-name pattern with {seed}, e.g. "*_model_b_dagger_i3_seed{seed}"',
+    )
+    parser.add_argument("--tag", default="", help="extra run-name tag, e.g. _dagger")
     args = parser.parse_args()
-    EVAL_CONFIG, SUFFIX = Path(args.eval_config), args.suffix
+    EVAL_CONFIG, SUFFIX, POLICY_GLOB = Path(args.eval_config), args.suffix, args.policy_glob
     run_dir = create_run_dir(
-        f"introspection{SUFFIX}", IntrospectionRunConfig(args.seeds, args.workers)
+        f"introspection{SUFFIX}{args.tag}", IntrospectionRunConfig(args.seeds, args.workers)
     )
     log = setup_logging(run_dir)
     all_res = {}
