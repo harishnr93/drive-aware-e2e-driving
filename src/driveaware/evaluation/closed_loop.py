@@ -10,7 +10,7 @@ import collections
 import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -19,6 +19,9 @@ from driveaware.core.types import EventType
 from driveaware.sim.lightweight.agents import AgentKind
 from driveaware.sim.lightweight.env import TERMINAL_EVENTS, LightweightDrivingSim, SimConfig
 from driveaware.sim.lightweight.scenario import ScenarioSpec
+
+if TYPE_CHECKING:
+    from driveaware.adaptation.agent import AdaptSpec
 
 INFRACTIONS = ("collision", "red_light", "off_road", "lane_departure", "route_deviation", "stall")
 # Secondary driving-score penalties (CARLA-leaderboard style multiplicative factors).
@@ -36,6 +39,13 @@ class AgentSpec:
     checkpoint: str | None = None
     history: int = 1
     history_stride: int = 1
+    adapt: AdaptSpec | None = None  # Phase 8: trigger + risk-adaptive planner around a policy
+    # "internal": the project's controller and vehicle (all published results).
+    # "mini" / "mini_nodelay": the Autoware-style mini stack (interop/mini_stack.py) tracks the
+    # trajectory the ROS monitor would publish, gate-restricted in CAUTION, with / without
+    # actuator dead time and lag; ``delay_comp`` s of pose prediction in its tracker.
+    vehicle: str = "internal"
+    delay_comp: float = 0.2
 
 
 def scenario_set(
@@ -51,7 +61,7 @@ def scenario_set(
     return out
 
 
-def _make_agent(spec: AgentSpec):
+def _make_agent(spec: AgentSpec, sim: LightweightDrivingSim | None = None):
     if spec.kind == "expert":
         from driveaware.expert.expert import RuleBasedExpert
 
@@ -66,7 +76,14 @@ def _make_agent(spec: AgentSpec):
     # The checkpoint's own history settings are authoritative.
     history = getattr(cfg, "history", spec.history)
     stride = getattr(cfg, "history_stride", spec.history_stride)
-    return WaypointPolicyAgent(model, "cpu", AgentConfig(history=history, history_stride=stride))
+    agent = WaypointPolicyAgent(model, "cpu", AgentConfig(history=history, history_stride=stride))
+    if spec.adapt is None:
+        return agent
+    from driveaware.adaptation.agent import AdaptiveAgent
+
+    if sim is None:
+        return AdaptiveAgent(agent, spec.adapt)
+    return AdaptiveAgent(agent, spec.adapt, sim.cfg.vehicle, sim.cfg.timing.control_period)
 
 
 _WORKER: dict[str, Any] = {}
@@ -76,25 +93,24 @@ def run_episode(scenario: ScenarioSpec, agent_spec: AgentSpec, record: bool = Fa
     """Run one episode; returns a metrics row (and frames if ``record``)."""
     key = repr(agent_spec)
     if _WORKER.get("key") != key:
-        _WORKER.update(
-            key=key,
-            agent=_make_agent(agent_spec),
-            sim=LightweightDrivingSim(SimConfig(render=agent_spec.kind != "expert" or record)),
-        )
+        sim = LightweightDrivingSim(SimConfig(render=agent_spec.kind != "expert" or record))
+        _WORKER.update(key=key, agent=_make_agent(agent_spec, sim), sim=sim)
     agent, sim = _WORKER["agent"], _WORKER["sim"]
+    takes_result = agent_spec.kind == "expert" or agent_spec.adapt is not None
     res = sim.reset(scenario)
     agent.reset()
+    mini = _mini_loop(agent_spec, res) if agent_spec.vehicle != "internal" else None
     counts: collections.Counter[str] = collections.Counter()
     dist, latencies, speeds, frames = 0.0, [], [], []
     while not res.done:
         prev = res.privileged.ego_pose
-        action = agent(res) if agent_spec.kind == "expert" else agent(res.observation)
+        action = agent(res) if takes_result else agent(res.observation)
         if agent_spec.kind != "expert":
             latencies.append(agent.last_latency_ms)
         if record:
             pred = getattr(agent, "last_prediction", None)
             frames.append((res, None if pred is None else pred.waypoints))
-        res = sim.step(action)
+        res = sim.step(action) if mini is None else _mini_step(mini, agent, agent_spec, res, sim)
         p = res.privileged
         dist += float(np.hypot(p.ego_pose.x - prev.x, p.ego_pose.y - prev.y))
         speeds.append(p.ego_speed)
@@ -133,9 +149,47 @@ def run_episode(scenario: ScenarioSpec, agent_spec: AgentSpec, record: bool = Fa
     if latencies:
         row["latency_ms_p50"] = float(np.percentile(latencies, 50))
         row["latency_ms_p95"] = float(np.percentile(latencies, 95))
+    if agent_spec.adapt is not None:
+        row.update(agent.stats())
     if record:
         row["frames"] = frames
     return row
+
+
+def _mini_loop(spec: AgentSpec, res):
+    from driveaware.interop.mini_stack import MiniLoopConfig, MiniStackLoop
+
+    if spec.vehicle not in ("mini", "mini_nodelay"):
+        raise ValueError(f"unknown vehicle {spec.vehicle!r}")
+    loop = MiniStackLoop(
+        MiniLoopConfig(delay=spec.vehicle == "mini", delay_compensation=spec.delay_comp)
+    )
+    pose = res.privileged.ego_pose
+    loop.reset(pose.x, pose.y, pose.yaw, res.privileged.ego_speed)
+    return loop
+
+
+def _mini_step(loop, agent, spec: AgentSpec, res, sim):
+    """One control period through the mini stack, with the trajectory the ROS monitor sends."""
+    from driveaware.interop.autoware import trajectory_arrays
+    from driveaware.interop.mini_stack import restrict_speeds
+    from driveaware.sim.lightweight.vehicle import VehicleState
+
+    obs = res.observation
+    tr = trajectory_arrays(agent.last_prediction.waypoints, res.privileged.ego_pose, obs.speed)
+    v = tr.v.copy()
+    if len(v) > 1:
+        v[0] = v[1]  # the controller tracks the nearest point: give it the planned speed
+    if spec.adapt is not None:
+        v = v * spec.adapt.speed_scale
+        if getattr(agent, "last_caution", False):
+            v = restrict_speeds(v, tr.t, obs.speed, spec.adapt.cap)
+    acc = np.zeros(len(v))
+    if len(v) > 1:
+        acc[:-1] = np.diff(v) / np.maximum(np.diff(tr.t), 1e-6)
+        acc[-1] = acc[-2]
+    s = loop.run(np.column_stack([tr.x, tr.y]), v, acc, sim.cfg.timing.control_period)
+    return sim.step_external(VehicleState(s.x, s.y, s.yaw, s.v, s.steer))
 
 
 def _run(args: tuple[ScenarioSpec, AgentSpec]) -> dict:

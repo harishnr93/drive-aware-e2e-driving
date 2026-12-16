@@ -1,0 +1,1578 @@
+{
+ "config": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "workers": 8,
+  "fprs": [
+   0.05,
+   0.1,
+   0.2
+  ],
+  "caps": [
+   5.0,
+   3.0,
+   0.0
+  ],
+  "slowdowns": [
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   0.925,
+   0.95,
+   0.975
+  ],
+  "selection_sets": [
+   "val",
+   "intro_val"
+  ],
+  "test_set": "test_id",
+  "quick": 0,
+  "extra": {}
+ },
+ "phase6_check": {
+  "0": {
+   "head_threshold_10pct": [
+    0.16795999222033936,
+    0.1679599777271717
+   ],
+   "heuristic_platt": [
+    [
+     1.099045154132524,
+     0.5932922992755345
+    ],
+    [
+     1.099045154132524,
+     0.5932922992755345
+    ]
+   ],
+   "heuristic_threshold_10pct": [
+    0.2646457103220207,
+    0.2646457103220207
+   ],
+   "oracle_platt": [
+    [
+     0.9730551505731709,
+     0.3657215242759131
+    ],
+    [
+     0.9730551505731709,
+     0.3657215242759131
+    ]
+   ],
+   "oracle_threshold_10pct": [
+    0.24048230527209458,
+    0.24048230527209458
+   ]
+  },
+  "1": {
+   "head_threshold_10pct": [
+    0.13796273616690422,
+    0.13796277966977924
+   ],
+   "heuristic_platt": [
+    [
+     1.2730016495998084,
+     0.6626668917453138
+    ],
+    [
+     1.2730016495998084,
+     0.6626668917453138
+    ]
+   ],
+   "heuristic_threshold_10pct": [
+    0.3005727493410735,
+    0.3005727493410735
+   ],
+   "oracle_platt": [
+    [
+     1.31228813161171,
+     0.8917889421327096
+    ],
+    [
+     1.31228813161171,
+     0.8917889421327096
+    ]
+   ],
+   "oracle_threshold_10pct": [
+    0.2264777203258057,
+    0.2264777203258057
+   ]
+  },
+  "2": {
+   "head_threshold_10pct": [
+    0.17142987065491813,
+    0.1714298702351546
+   ],
+   "heuristic_platt": [
+    [
+     1.1721510185698611,
+     0.7487879152843053
+    ],
+    [
+     1.1721510185698611,
+     0.7487879152843053
+    ]
+   ],
+   "heuristic_threshold_10pct": [
+    0.2541556710679592,
+    0.2541556710679592
+   ],
+   "oracle_platt": [
+    [
+     1.0403508362585734,
+     0.5051909808273014
+    ],
+    [
+     1.0403508362585734,
+     0.5051909808273014
+    ]
+   ],
+   "oracle_threshold_10pct": [
+    0.2111934394460777,
+    0.2111934394460777
+   ]
+  }
+ },
+ "selection": {
+  "C": {
+   "episodes": 210,
+   "failure_rate": 0.9428571428571428,
+   "failure_rate_ci95": [
+    0.9095238095238095,
+    0.9714285714285714
+   ],
+   "collision_rate": 0.14285714285714285,
+   "route_completion": 0.42817033384021697,
+   "success_rate": 0.09523809523809523,
+   "driving_score": 0.3447110098090588,
+   "mean_speed": 4.411389257611022,
+   "distance_km": 27.894741713966948
+  },
+  "D_fpr0.05_cap5": {
+   "episodes": 210,
+   "failure_rate": 0.8952380952380953,
+   "failure_rate_ci95": [
+    0.8523809523809524,
+    0.9333333333333333
+   ],
+   "collision_rate": 0.12857142857142856,
+   "route_completion": 0.5335702215196556,
+   "success_rate": 0.20476190476190476,
+   "driving_score": 0.4151999214849302,
+   "mean_speed": 4.227999296734031,
+   "distance_km": 34.619722428058715,
+   "interventions_per_km": 8.174531167547235,
+   "caution_time_fraction": 0.14988628030971704,
+   "caution_episodes_per_km": 14.615946186497883,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 3.070354949423614,
+   "clean_routes_with_intervention": 0.6666666666666666
+  },
+  "D_fpr0.05_cap3": {
+   "episodes": 210,
+   "failure_rate": 0.8666666666666667,
+   "failure_rate_ci95": [
+    0.819047619047619,
+    0.9095238095238095
+   ],
+   "collision_rate": 0.06190476190476191,
+   "route_completion": 0.515873490673105,
+   "success_rate": 0.1761904761904762,
+   "driving_score": 0.45403606954272396,
+   "mean_speed": 3.7859111040199163,
+   "distance_km": 33.32279759344439,
+   "interventions_per_km": 12.543964798508794,
+   "caution_time_fraction": 0.12963198925042752,
+   "caution_episodes_per_km": 15.965046107193011,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 4.897382207702944,
+   "clean_routes_with_intervention": 0.75
+  },
+  "D_fpr0.05_cap0": {
+   "episodes": 210,
+   "failure_rate": 0.8047619047619048,
+   "failure_rate_ci95": [
+    0.7476190476190476,
+    0.8571428571428571
+   ],
+   "collision_rate": 0.16666666666666666,
+   "route_completion": 0.49887112260191546,
+   "success_rate": 0.19047619047619047,
+   "driving_score": 0.47220417737071974,
+   "mean_speed": 2.1794148174374417,
+   "distance_km": 32.29159586267479,
+   "interventions_per_km": 23.75231014477547,
+   "caution_time_fraction": 0.4236113293155919,
+   "caution_episodes_per_km": 23.75231014477547,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 8.830260666987503,
+   "clean_routes_with_intervention": 0.75
+  },
+  "D_fpr0.10_cap5": {
+   "episodes": 210,
+   "failure_rate": 0.9095238095238095,
+   "failure_rate_ci95": [
+    0.8666666666666667,
+    0.9476190476190476
+   ],
+   "collision_rate": 0.12380952380952381,
+   "route_completion": 0.5281333134887303,
+   "success_rate": 0.19047619047619047,
+   "driving_score": 0.4180936168357195,
+   "mean_speed": 4.150418997247142,
+   "distance_km": 34.242551384701606,
+   "interventions_per_km": 10.308811280858828,
+   "caution_time_fraction": 0.19677101306384262,
+   "caution_episodes_per_km": 17.142414226244,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 9.178573646650372,
+   "clean_routes_with_intervention": 0.9166666666666666
+  },
+  "D_fpr0.10_cap3": {
+   "episodes": 210,
+   "failure_rate": 0.8761904761904762,
+   "failure_rate_ci95": [
+    0.8285714285714286,
+    0.919047619047619
+   ],
+   "collision_rate": 0.06190476190476191,
+   "route_completion": 0.47706940339269505,
+   "success_rate": 0.15714285714285714,
+   "driving_score": 0.4299862958095999,
+   "mean_speed": 3.6768961251573082,
+   "distance_km": 30.66536263129868,
+   "interventions_per_km": 15.815889928690538,
+   "caution_time_fraction": 0.16360695706750866,
+   "caution_episodes_per_km": 19.37038890235501,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 9.41380166898586,
+   "clean_routes_with_intervention": 0.9166666666666666
+  },
+  "D_fpr0.10_cap0": {
+   "episodes": 210,
+   "failure_rate": 0.8476190476190476,
+   "failure_rate_ci95": [
+    0.7952380952380952,
+    0.8952380952380953
+   ],
+   "collision_rate": 0.15714285714285714,
+   "route_completion": 0.42659334723559333,
+   "success_rate": 0.1380952380952381,
+   "driving_score": 0.4051682480757336,
+   "mean_speed": 1.8603486780839549,
+   "distance_km": 27.42529680081791,
+   "interventions_per_km": 27.638716383094675,
+   "caution_time_fraction": 0.4703132750791921,
+   "caution_episodes_per_km": 27.638716383094675,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 12.971892607116626,
+   "clean_routes_with_intervention": 0.9166666666666666
+  },
+  "D_fpr0.20_cap5": {
+   "episodes": 210,
+   "failure_rate": 0.9095238095238095,
+   "failure_rate_ci95": [
+    0.8666666666666667,
+    0.9476190476190476
+   ],
+   "collision_rate": 0.09523809523809523,
+   "route_completion": 0.5177157614498614,
+   "success_rate": 0.18095238095238095,
+   "driving_score": 0.43201404041009417,
+   "mean_speed": 3.910504255496458,
+   "distance_km": 33.416537078171835,
+   "interventions_per_km": 12.92773093122772,
+   "caution_time_fraction": 0.28824725594891637,
+   "caution_episodes_per_km": 20.887861550918863,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 11.501231209401682,
+   "clean_routes_with_intervention": 1.0
+  },
+  "D_fpr0.20_cap3": {
+   "episodes": 210,
+   "failure_rate": 0.9,
+   "failure_rate_ci95": [
+    0.8571428571428571,
+    0.9380952380952381
+   ],
+   "collision_rate": 0.1,
+   "route_completion": 0.4084668038080963,
+   "success_rate": 0.11904761904761904,
+   "driving_score": 0.3796420282087052,
+   "mean_speed": 3.491217256005635,
+   "distance_km": 26.166142910253587,
+   "interventions_per_km": 19.83479192099888,
+   "caution_time_fraction": 0.2326139401447509,
+   "caution_episodes_per_km": 23.23613388818366,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 13.431878569202253,
+   "clean_routes_with_intervention": 1.0
+  },
+  "D_fpr0.20_cap0": {
+   "episodes": 210,
+   "failure_rate": 0.9,
+   "failure_rate_ci95": [
+    0.8571428571428571,
+    0.9380952380952381
+   ],
+   "collision_rate": 0.17142857142857143,
+   "route_completion": 0.3090659772340058,
+   "success_rate": 0.02857142857142857,
+   "driving_score": 0.28905947875474375,
+   "mean_speed": 1.2814520053679992,
+   "distance_km": 19.77958612000921,
+   "interventions_per_km": 51.568318660022854,
+   "caution_time_fraction": 0.5665635819277406,
+   "caution_episodes_per_km": 51.568318660022854,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 20.969740127249754,
+   "clean_routes_with_intervention": 1.0
+  },
+  "S_k0.50": {
+   "episodes": 210,
+   "failure_rate": 0.6095238095238096,
+   "failure_rate_ci95": [
+    0.5428571428571428,
+    0.6761904761904762
+   ],
+   "collision_rate": 0.20476190476190476,
+   "route_completion": 0.1672227963667542,
+   "success_rate": 0.0,
+   "driving_score": 0.14897192975944565,
+   "mean_speed": 0.3767233663795166,
+   "distance_km": 10.695587708834609,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  },
+  "S_k0.60": {
+   "episodes": 210,
+   "failure_rate": 0.8714285714285714,
+   "failure_rate_ci95": [
+    0.8238095238095238,
+    0.9142857142857143
+   ],
+   "collision_rate": 0.19523809523809524,
+   "route_completion": 0.1887220808144454,
+   "success_rate": 0.0,
+   "driving_score": 0.16693022618826484,
+   "mean_speed": 0.5425957359387256,
+   "distance_km": 12.100468555189652,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  },
+  "S_k0.70": {
+   "episodes": 210,
+   "failure_rate": 0.9571428571428572,
+   "failure_rate_ci95": [
+    0.9285714285714286,
+    0.9809523809523809
+   ],
+   "collision_rate": 0.17142857142857143,
+   "route_completion": 0.20995550962972406,
+   "success_rate": 0.0,
+   "driving_score": 0.18724933124195015,
+   "mean_speed": 0.7973860324112837,
+   "distance_km": 13.425087715513158,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  },
+  "S_k0.80": {
+   "episodes": 210,
+   "failure_rate": 0.9952380952380953,
+   "failure_rate_ci95": [
+    0.9857142857142858,
+    1.0
+   ],
+   "collision_rate": 0.1380952380952381,
+   "route_completion": 0.23430694676469543,
+   "success_rate": 0.0,
+   "driving_score": 0.2165522796027473,
+   "mean_speed": 1.366499554196546,
+   "distance_km": 14.98840032307376,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  },
+  "S_k0.90": {
+   "episodes": 210,
+   "failure_rate": 0.9904761904761905,
+   "failure_rate_ci95": [
+    0.9761904761904762,
+    1.0
+   ],
+   "collision_rate": 0.14761904761904762,
+   "route_completion": 0.2894797803492949,
+   "success_rate": 0.009523809523809525,
+   "driving_score": 0.269832729200903,
+   "mean_speed": 2.7276450381463886,
+   "distance_km": 18.484293935442874,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  },
+  "S_k0.93": {
+   "episodes": 210,
+   "failure_rate": 0.8904761904761904,
+   "failure_rate_ci95": [
+    0.8476190476190476,
+    0.9285714285714286
+   ],
+   "collision_rate": 0.10952380952380952,
+   "route_completion": 0.39972971506332416,
+   "success_rate": 0.11428571428571428,
+   "driving_score": 0.3760817915631476,
+   "mean_speed": 3.145462893897329,
+   "distance_km": 25.52025237300037,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  },
+  "S_k0.95": {
+   "episodes": 210,
+   "failure_rate": 0.8476190476190476,
+   "failure_rate_ci95": [
+    0.8,
+    0.8952380952380953
+   ],
+   "collision_rate": 0.02857142857142857,
+   "route_completion": 0.485207926345406,
+   "success_rate": 0.15714285714285714,
+   "driving_score": 0.4757744795176473,
+   "mean_speed": 3.3418225658588123,
+   "distance_km": 31.217157049614713,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  },
+  "S_k0.97": {
+   "episodes": 210,
+   "failure_rate": 0.8333333333333334,
+   "failure_rate_ci95": [
+    0.780952380952381,
+    0.8809523809523809
+   ],
+   "collision_rate": 0.06666666666666667,
+   "route_completion": 0.5386321187588523,
+   "success_rate": 0.20476190476190476,
+   "driving_score": 0.4906224751726148,
+   "mean_speed": 3.7787345406445705,
+   "distance_km": 34.96496627920008,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 12,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  }
+ },
+ "choice": {
+  "label": "D_fpr0.05_cap0",
+  "fpr": 0.05,
+  "cap": 0.0,
+  "k_matched": 0.869
+ },
+ "speed_match": {
+  "target_speed": 2.1794148174374417,
+  "steps": [
+   {
+    "k": 0.86,
+    "mean_speed": 2.0113917226258473
+   },
+   {
+    "k": 0.869,
+    "mean_speed": 2.1378465709880374
+   }
+  ]
+ },
+ "test": {
+  "C": {
+   "episodes": 450,
+   "failure_rate": 0.9577777777777777,
+   "failure_rate_ci95": [
+    0.9377777777777778,
+    0.9755555555555555
+   ],
+   "collision_rate": 0.19333333333333333,
+   "route_completion": 0.3875031324771861,
+   "success_rate": 0.06444444444444444,
+   "driving_score": 0.3123529931189592,
+   "mean_speed": 4.340153641363717,
+   "distance_km": 54.45341351564694
+  },
+  "D": {
+   "episodes": 450,
+   "failure_rate": 0.7844444444444445,
+   "failure_rate_ci95": [
+    0.7466666666666667,
+    0.8222222222222222
+   ],
+   "collision_rate": 0.1622222222222222,
+   "route_completion": 0.5164719401884419,
+   "success_rate": 0.20222222222222222,
+   "driving_score": 0.48812361583279196,
+   "mean_speed": 2.2359747753372217,
+   "distance_km": 72.53973871417573,
+   "interventions_per_km": 21.464097163831262,
+   "caution_time_fraction": 0.3842076701992476,
+   "caution_episodes_per_km": 21.464097163831262,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 7.068094154023447,
+   "clean_routes_with_intervention": 0.7368421052631579
+  },
+  "S": {
+   "episodes": 450,
+   "failure_rate": 0.98,
+   "failure_rate_ci95": [
+    0.9666666666666667,
+    0.9911111111111112
+   ],
+   "collision_rate": 0.14,
+   "route_completion": 0.29904447665252115,
+   "success_rate": 0.02,
+   "driving_score": 0.27483805603851863,
+   "mean_speed": 2.1376128351736523,
+   "distance_km": 41.04055810351315,
+   "interventions_per_km": 0.0,
+   "caution_time_fraction": 0.0,
+   "caution_episodes_per_km": 0.0,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 0.0,
+   "clean_routes_with_intervention": 0.0
+  },
+  "H": {
+   "episodes": 450,
+   "failure_rate": 0.96,
+   "failure_rate_ci95": [
+    0.94,
+    0.9777777777777777
+   ],
+   "collision_rate": 0.2311111111111111,
+   "route_completion": 0.34362303241187386,
+   "success_rate": 0.03111111111111111,
+   "driving_score": 0.2765069816903043,
+   "mean_speed": 3.0582448750262907,
+   "distance_km": 47.86478895257518,
+   "interventions_per_km": 22.54266703377888,
+   "caution_time_fraction": 0.4323767221054339,
+   "caution_episodes_per_km": 22.54266703377888,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 6.24084604342,
+   "clean_routes_with_intervention": 0.5263157894736842
+  },
+  "O": {
+   "episodes": 450,
+   "failure_rate": 0.9622222222222222,
+   "failure_rate_ci95": [
+    0.9444444444444444,
+    0.9777777777777777
+   ],
+   "collision_rate": 0.18,
+   "route_completion": 0.34032593697377367,
+   "success_rate": 0.044444444444444446,
+   "driving_score": 0.28419362210825494,
+   "mean_speed": 2.930124053173586,
+   "distance_km": 47.818835441880445,
+   "interventions_per_km": 11.919989157677929,
+   "caution_time_fraction": 0.45217726396918273,
+   "caution_episodes_per_km": 11.919989157677929,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 10.316085994681044,
+   "clean_routes_with_intervention": 0.7368421052631579
+  }
+ },
+ "test_per_seed": {
+  "C": {
+   "0": {
+    "episodes": 150,
+    "failure_rate": 0.96,
+    "failure_rate_ci95": [
+     0.9266666666666666,
+     0.9866666666666667
+    ],
+    "collision_rate": 0.18666666666666668,
+    "route_completion": 0.3732987812212002,
+    "success_rate": 0.05333333333333334,
+    "driving_score": 0.29946295107368043,
+    "mean_speed": 4.199023337612397,
+    "distance_km": 17.474908294596137
+   },
+   "1": {
+    "episodes": 150,
+    "failure_rate": 0.98,
+    "failure_rate_ci95": [
+     0.9533333333333334,
+     1.0
+    ],
+    "collision_rate": 0.18666666666666668,
+    "route_completion": 0.36344514053768495,
+    "success_rate": 0.04666666666666667,
+    "driving_score": 0.2908381877945502,
+    "mean_speed": 4.51758479317918,
+    "distance_km": 17.005221523692228
+   },
+   "2": {
+    "episodes": 150,
+    "failure_rate": 0.9333333333333333,
+    "failure_rate_ci95": [
+     0.8933333333333333,
+     0.9733333333333334
+    ],
+    "collision_rate": 0.20666666666666667,
+    "route_completion": 0.42576547567267314,
+    "success_rate": 0.09333333333333334,
+    "driving_score": 0.3467578404886471,
+    "mean_speed": 4.3038527932995745,
+    "distance_km": 19.97328369735859
+   }
+  },
+  "D": {
+   "0": {
+    "episodes": 150,
+    "failure_rate": 0.7533333333333333,
+    "failure_rate_ci95": [
+     0.68,
+     0.82
+    ],
+    "collision_rate": 0.16,
+    "route_completion": 0.5373768304037465,
+    "success_rate": 0.22666666666666666,
+    "driving_score": 0.5103421014343082,
+    "mean_speed": 2.2389511475569166,
+    "distance_km": 25.189524823734647,
+    "interventions_per_km": 20.484705591341793,
+    "caution_time_fraction": 0.36094871944559154,
+    "caution_episodes_per_km": 20.484705591341793
+   },
+   "1": {
+    "episodes": 150,
+    "failure_rate": 0.8066666666666666,
+    "failure_rate_ci95": [
+     0.74,
+     0.8666666666666667
+    ],
+    "collision_rate": 0.12666666666666668,
+    "route_completion": 0.4874371858498099,
+    "success_rate": 0.18,
+    "driving_score": 0.4643296414759815,
+    "mean_speed": 2.180809467621891,
+    "distance_km": 22.835391131771928,
+    "interventions_per_km": 24.567129013150772,
+    "caution_time_fraction": 0.4033662473590822,
+    "caution_episodes_per_km": 24.567129013150772
+   },
+   "2": {
+    "episodes": 150,
+    "failure_rate": 0.7933333333333333,
+    "failure_rate_ci95": [
+     0.7266666666666667,
+     0.8533333333333334
+    ],
+    "collision_rate": 0.2,
+    "route_completion": 0.5246018043117693,
+    "success_rate": 0.2,
+    "driving_score": 0.4896991045880864,
+    "mean_speed": 2.2881637108328574,
+    "distance_km": 24.51482275866913,
+    "interventions_per_km": 19.57999063363648,
+    "caution_time_fraction": 0.3896018255807026,
+    "caution_episodes_per_km": 19.57999063363648
+   }
+  },
+  "S": {
+   "0": {
+    "episodes": 150,
+    "failure_rate": 0.98,
+    "failure_rate_ci95": [
+     0.9533333333333334,
+     1.0
+    ],
+    "collision_rate": 0.18,
+    "route_completion": 0.30501881670238995,
+    "success_rate": 0.013333333333333334,
+    "driving_score": 0.2755795665083172,
+    "mean_speed": 2.0771916746082555,
+    "distance_km": 13.956796074997968,
+    "interventions_per_km": 0.0,
+    "caution_time_fraction": 0.0,
+    "caution_episodes_per_km": 0.0
+   },
+   "1": {
+    "episodes": 150,
+    "failure_rate": 0.98,
+    "failure_rate_ci95": [
+     0.9533333333333334,
+     1.0
+    ],
+    "collision_rate": 0.11333333333333333,
+    "route_completion": 0.3063611840219182,
+    "success_rate": 0.02666666666666667,
+    "driving_score": 0.2840520864416725,
+    "mean_speed": 2.1989404451538013,
+    "distance_km": 14.00802287927214,
+    "interventions_per_km": 0.0,
+    "caution_time_fraction": 0.0,
+    "caution_episodes_per_km": 0.0
+   },
+   "2": {
+    "episodes": 150,
+    "failure_rate": 0.98,
+    "failure_rate_ci95": [
+     0.9533333333333334,
+     1.0
+    ],
+    "collision_rate": 0.12666666666666668,
+    "route_completion": 0.28575342923325536,
+    "success_rate": 0.02,
+    "driving_score": 0.2648825151655661,
+    "mean_speed": 2.1367063857589015,
+    "distance_km": 13.075739149243068,
+    "interventions_per_km": 0.0,
+    "caution_time_fraction": 0.0,
+    "caution_episodes_per_km": 0.0
+   }
+  },
+  "H": {
+   "0": {
+    "episodes": 150,
+    "failure_rate": 0.9666666666666667,
+    "failure_rate_ci95": [
+     0.9333333333333333,
+     0.9933333333333333
+    ],
+    "collision_rate": 0.22666666666666666,
+    "route_completion": 0.3333986406888056,
+    "success_rate": 0.006666666666666667,
+    "driving_score": 0.26368586394815596,
+    "mean_speed": 2.9926435706014805,
+    "distance_km": 15.432225104883967,
+    "interventions_per_km": 31.68694058546632,
+    "caution_time_fraction": 0.4440870195425304,
+    "caution_episodes_per_km": 31.68694058546632
+   },
+   "1": {
+    "episodes": 150,
+    "failure_rate": 0.9733333333333334,
+    "failure_rate_ci95": [
+     0.9466666666666667,
+     0.9933333333333333
+    ],
+    "collision_rate": 0.24,
+    "route_completion": 0.32348438665611295,
+    "success_rate": 0.02,
+    "driving_score": 0.2581824523062131,
+    "mean_speed": 3.251782579224168,
+    "distance_km": 14.996910802488934,
+    "interventions_per_km": 20.13748057699184,
+    "caution_time_fraction": 0.3951582575995043,
+    "caution_episodes_per_km": 20.13748057699184
+   },
+   "2": {
+    "episodes": 150,
+    "failure_rate": 0.94,
+    "failure_rate_ci95": [
+     0.9,
+     0.9733333333333334
+    ],
+    "collision_rate": 0.22666666666666666,
+    "route_completion": 0.37398606989070304,
+    "success_rate": 0.06666666666666667,
+    "driving_score": 0.30765262881654387,
+    "mean_speed": 2.930308475253224,
+    "distance_km": 17.435653045202294,
+    "interventions_per_km": 16.517878582084307,
+    "caution_time_fraction": 0.45130969119409436,
+    "caution_episodes_per_km": 16.517878582084307
+   }
+  },
+  "O": {
+   "0": {
+    "episodes": 150,
+    "failure_rate": 0.94,
+    "failure_rate_ci95": [
+     0.9,
+     0.9733333333333334
+    ],
+    "collision_rate": 0.14,
+    "route_completion": 0.3648267617881622,
+    "success_rate": 0.06,
+    "driving_score": 0.30789768653292554,
+    "mean_speed": 3.1302713578134074,
+    "distance_km": 17.101672877748012,
+    "interventions_per_km": 12.747290955591401,
+    "caution_time_fraction": 0.3534484044695824,
+    "caution_episodes_per_km": 12.747290955591401
+   },
+   "1": {
+    "episodes": 150,
+    "failure_rate": 0.98,
+    "failure_rate_ci95": [
+     0.9533333333333334,
+     1.0
+    ],
+    "collision_rate": 0.19333333333333333,
+    "route_completion": 0.2973033836587418,
+    "success_rate": 0.03333333333333333,
+    "driving_score": 0.2413962852694831,
+    "mean_speed": 2.5775967336868697,
+    "distance_km": 13.86768695510495,
+    "interventions_per_km": 12.547153722412764,
+    "caution_time_fraction": 0.5720950133189937,
+    "caution_episodes_per_km": 12.547153722412764
+   },
+   "2": {
+    "episodes": 150,
+    "failure_rate": 0.9666666666666667,
+    "failure_rate_ci95": [
+     0.9333333333333333,
+     0.9933333333333333
+    ],
+    "collision_rate": 0.20666666666666667,
+    "route_completion": 0.3588476654744169,
+    "success_rate": 0.04,
+    "driving_score": 0.303286894522356,
+    "mean_speed": 3.0825040680204814,
+    "distance_km": 16.849475609027444,
+    "interventions_per_km": 10.564126987111274,
+    "caution_time_fraction": 0.4217804921017193,
+    "caution_episodes_per_km": 10.564126987111274
+   }
+  }
+ },
+ "paired": {
+  "D-C": {
+   "failure": {
+    "mean": -0.17333333333333334,
+    "ci95": [
+     -0.2088888888888889,
+     -0.13777777777777778
+    ]
+   },
+   "collision": {
+    "mean": -0.03111111111111111,
+    "ci95": [
+     -0.07777777777777778,
+     0.015555555555555555
+    ]
+   },
+   "completion": {
+    "mean": 0.1289688077112558,
+    "ci95": [
+     0.10138532862046006,
+     0.15659285968230893
+    ]
+   },
+   "driving_score": {
+    "mean": 0.17577062271383279,
+    "ci95": [
+     0.14845656373506844,
+     0.20374305498689935
+    ]
+   },
+   "mean_speed": {
+    "mean": -2.104178866026495,
+    "ci95": [
+     -2.2340984328697866,
+     -1.9747540277495736
+    ]
+   }
+  },
+  "D-S": {
+   "failure": {
+    "mean": -0.19555555555555557,
+    "ci95": [
+     -0.23333333333333334,
+     -0.15777777777777777
+    ]
+   },
+   "collision": {
+    "mean": 0.022222222222222223,
+    "ci95": [
+     -0.02,
+     0.06666666666666667
+    ]
+   },
+   "completion": {
+    "mean": 0.2174274635359208,
+    "ci95": [
+     0.1894756398449868,
+     0.2455359584006067
+    ]
+   },
+   "driving_score": {
+    "mean": 0.2132855597942735,
+    "ci95": [
+     0.18368322607335721,
+     0.24304207224597715
+    ]
+   },
+   "mean_speed": {
+    "mean": 0.09836194016356921,
+    "ci95": [
+     -0.029703623895667823,
+     0.2266914414372288
+    ]
+   }
+  },
+  "D-H": {
+   "failure": {
+    "mean": -0.17555555555555555,
+    "ci95": [
+     -0.21333333333333335,
+     -0.13777777777777778
+    ]
+   },
+   "collision": {
+    "mean": -0.06888888888888889,
+    "ci95": [
+     -0.11555555555555555,
+     -0.022222222222222223
+    ]
+   },
+   "completion": {
+    "mean": 0.17284890777656806,
+    "ci95": [
+     0.14808204515471074,
+     0.19826236218721494
+    ]
+   },
+   "driving_score": {
+    "mean": 0.21161663414248777,
+    "ci95": [
+     0.18578408728452173,
+     0.2384226521332654
+    ]
+   },
+   "mean_speed": {
+    "mean": -0.8222700996890692,
+    "ci95": [
+     -0.9739671456872252,
+     -0.670978163217505
+    ]
+   }
+  },
+  "D-O": {
+   "failure": {
+    "mean": -0.17777777777777778,
+    "ci95": [
+     -0.21777777777777776,
+     -0.13777777777777778
+    ]
+   },
+   "collision": {
+    "mean": -0.017777777777777778,
+    "ci95": [
+     -0.06444444444444444,
+     0.02666666666666667
+    ]
+   },
+   "completion": {
+    "mean": 0.17614600321466828,
+    "ci95": [
+     0.14709061849283533,
+     0.2047568312698841
+    ]
+   },
+   "driving_score": {
+    "mean": 0.20392999372453716,
+    "ci95": [
+     0.1741658765101546,
+     0.23327626147775785
+    ]
+   },
+   "mean_speed": {
+    "mean": -0.6941492778363644,
+    "ci95": [
+     -0.8693635074593807,
+     -0.5235970406451782
+    ]
+   }
+  },
+  "S-C": {
+   "failure": {
+    "mean": 0.022222222222222223,
+    "ci95": [
+     0.0,
+     0.044444444444444446
+    ]
+   },
+   "collision": {
+    "mean": -0.05333333333333334,
+    "ci95": [
+     -0.1,
+     -0.006666666666666667
+    ]
+   },
+   "completion": {
+    "mean": -0.08845865582466496,
+    "ci95": [
+     -0.11282972426170387,
+     -0.06381399609674133
+    ]
+   },
+   "driving_score": {
+    "mean": -0.03751493708044065,
+    "ci95": [
+     -0.06137111782592084,
+     -0.014034606549917896
+    ]
+   },
+   "mean_speed": {
+    "mean": -2.2025408061900644,
+    "ci95": [
+     -2.328424942783769,
+     -2.0798093465830143
+    ]
+   }
+  }
+ },
+ "h4_supported": true,
+ "arm_c_vs_phase5_max_completion_diff": {
+  "0": 0.0,
+  "1": 0.0,
+  "2": 0.0
+ },
+ "test_grid": {
+  "D_fpr0.05_cap5": {
+   "episodes": 450,
+   "failure_rate": 0.88,
+   "failure_rate_ci95": [
+    0.8488888888888889,
+    0.9088888888888889
+   ],
+   "collision_rate": 0.19555555555555557,
+   "route_completion": 0.47838460107142783,
+   "success_rate": 0.1711111111111111,
+   "driving_score": 0.37968801039101335,
+   "mean_speed": 4.178921979957862,
+   "distance_km": 67.23201666133335,
+   "interventions_per_km": 7.823653463343373,
+   "caution_time_fraction": 0.15725866165307134,
+   "caution_episodes_per_km": 15.424198938188361,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 4.6552347477063805,
+   "clean_routes_with_intervention": 0.5789473684210527,
+   "vs_C": {
+    "failure": {
+     "mean": -0.07777777777777778,
+     "ci95": [
+      -0.10666666666666667,
+      -0.04888888888888889
+     ]
+    },
+    "collision": {
+     "mean": 0.0022222222222222222,
+     "ci95": [
+      -0.024444444444444446,
+      0.028888888888888888
+     ]
+    },
+    "completion": {
+     "mean": 0.0908814685942417,
+     "ci95": [
+      0.06949322028262948,
+      0.11264564303378645
+     ]
+    },
+    "driving_score": {
+     "mean": 0.06733501727205403,
+     "ci95": [
+      0.047242002364739105,
+      0.08772709850968571
+     ]
+    },
+    "mean_speed": {
+     "mean": -0.16123166140585415,
+     "ci95": [
+      -0.22414979964526735,
+      -0.10100087137446795
+     ]
+    }
+   }
+  },
+  "D_fpr0.05_cap3": {
+   "episodes": 450,
+   "failure_rate": 0.84,
+   "failure_rate_ci95": [
+    0.8066666666666666,
+    0.8733333333333333
+   ],
+   "collision_rate": 0.13333333333333333,
+   "route_completion": 0.482606160804385,
+   "success_rate": 0.18444444444444444,
+   "driving_score": 0.4239436269830752,
+   "mean_speed": 3.738003887692544,
+   "distance_km": 67.84894846490074,
+   "interventions_per_km": 12.630998996887014,
+   "caution_time_fraction": 0.13401079707843885,
+   "caution_episodes_per_km": 16.551472431159997,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 5.51797187486668,
+   "clean_routes_with_intervention": 0.6842105263157895,
+   "vs_C": {
+    "failure": {
+     "mean": -0.11777777777777777,
+     "ci95": [
+      -0.1511111111111111,
+      -0.08444444444444445
+     ]
+    },
+    "collision": {
+     "mean": -0.06,
+     "ci95": [
+      -0.09333333333333334,
+      -0.02666666666666667
+     ]
+    },
+    "completion": {
+     "mean": 0.09510302832719887,
+     "ci95": [
+      0.06924620909218808,
+      0.12011012534218818
+     ]
+    },
+    "driving_score": {
+     "mean": 0.11159063386411598,
+     "ci95": [
+      0.08665774052765489,
+      0.13599272362804957
+     ]
+    },
+    "mean_speed": {
+     "mean": -0.6021497536711731,
+     "ci95": [
+      -0.6941043911158157,
+      -0.5142510847136096
+     ]
+    }
+   }
+  },
+  "D_fpr0.05_cap0": {
+   "episodes": 450,
+   "failure_rate": 0.7844444444444445,
+   "failure_rate_ci95": [
+    0.7466666666666667,
+    0.8222222222222222
+   ],
+   "collision_rate": 0.1622222222222222,
+   "route_completion": 0.5164719401884419,
+   "success_rate": 0.20222222222222222,
+   "driving_score": 0.48812361583279196,
+   "mean_speed": 2.2359747753372217,
+   "distance_km": 72.53973871417573,
+   "interventions_per_km": 21.464097163831262,
+   "caution_time_fraction": 0.3842076701992476,
+   "caution_episodes_per_km": 21.464097163831262,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 7.068094154023447,
+   "clean_routes_with_intervention": 0.7368421052631579,
+   "vs_C": {
+    "failure": {
+     "mean": -0.17333333333333334,
+     "ci95": [
+      -0.2088888888888889,
+      -0.13777777777777778
+     ]
+    },
+    "collision": {
+     "mean": -0.03111111111111111,
+     "ci95": [
+      -0.07777777777777778,
+      0.015555555555555555
+     ]
+    },
+    "completion": {
+     "mean": 0.1289688077112558,
+     "ci95": [
+      0.10138532862046006,
+      0.15659285968230893
+     ]
+    },
+    "driving_score": {
+     "mean": 0.17577062271383279,
+     "ci95": [
+      0.14845656373506844,
+      0.20374305498689935
+     ]
+    },
+    "mean_speed": {
+     "mean": -2.104178866026495,
+     "ci95": [
+      -2.2340984328697866,
+      -1.9747540277495736
+     ]
+    }
+   }
+  },
+  "D_fpr0.10_cap5": {
+   "episodes": 450,
+   "failure_rate": 0.8888888888888888,
+   "failure_rate_ci95": [
+    0.86,
+    0.9177777777777778
+   ],
+   "collision_rate": 0.1622222222222222,
+   "route_completion": 0.4826725045669992,
+   "success_rate": 0.15777777777777777,
+   "driving_score": 0.3864551652286379,
+   "mean_speed": 4.10560404513308,
+   "distance_km": 67.80964862088535,
+   "interventions_per_km": 10.013324265934452,
+   "caution_time_fraction": 0.20688381527135402,
+   "caution_episodes_per_km": 17.652355149224654,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 8.554360723217217,
+   "clean_routes_with_intervention": 1.0,
+   "vs_C": {
+    "failure": {
+     "mean": -0.06888888888888889,
+     "ci95": [
+      -0.1,
+      -0.04
+     ]
+    },
+    "collision": {
+     "mean": -0.03111111111111111,
+     "ci95": [
+      -0.06222222222222222,
+      0.0
+     ]
+    },
+    "completion": {
+     "mean": 0.09516937208981316,
+     "ci95": [
+      0.07253736502563012,
+      0.11823066033846849
+     ]
+    },
+    "driving_score": {
+     "mean": 0.0741021721096786,
+     "ci95": [
+      0.052218302419038604,
+      0.09603166780226223
+     ]
+    },
+    "mean_speed": {
+     "mean": -0.23454959623063656,
+     "ci95": [
+      -0.3049980269301336,
+      -0.16896743041078655
+     ]
+    }
+   }
+  },
+  "D_fpr0.10_cap3": {
+   "episodes": 450,
+   "failure_rate": 0.84,
+   "failure_rate_ci95": [
+    0.8066111111111112,
+    0.8733333333333333
+   ],
+   "collision_rate": 0.11333333333333333,
+   "route_completion": 0.47411027623615043,
+   "success_rate": 0.1688888888888889,
+   "driving_score": 0.4255837184592569,
+   "mean_speed": 3.599434975083473,
+   "distance_km": 66.50763041814014,
+   "interventions_per_km": 15.186227409547277,
+   "caution_time_fraction": 0.16913715346863176,
+   "caution_episodes_per_km": 19.381234783075683,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 8.79417109119555,
+   "clean_routes_with_intervention": 1.0,
+   "vs_C": {
+    "failure": {
+     "mean": -0.11777777777777777,
+     "ci95": [
+      -0.15333333333333332,
+      -0.08222222222222222
+     ]
+    },
+    "collision": {
+     "mean": -0.08,
+     "ci95": [
+      -0.11555555555555555,
+      -0.044444444444444446
+     ]
+    },
+    "completion": {
+     "mean": 0.08660714375896426,
+     "ci95": [
+      0.059266323040676736,
+      0.11374490046180842
+     ]
+    },
+    "driving_score": {
+     "mean": 0.11323072534029768,
+     "ci95": [
+      0.08649011413966322,
+      0.14025353428740703
+     ]
+    },
+    "mean_speed": {
+     "mean": -0.7407186662802435,
+     "ci95": [
+      -0.8356137569866555,
+      -0.6474793138273405
+     ]
+    }
+   }
+  },
+  "D_fpr0.10_cap0": {
+   "episodes": 450,
+   "failure_rate": 0.8244444444444444,
+   "failure_rate_ci95": [
+    0.7888888888888889,
+    0.86
+   ],
+   "collision_rate": 0.1511111111111111,
+   "route_completion": 0.46162781881037346,
+   "success_rate": 0.15555555555555556,
+   "driving_score": 0.43513733614785977,
+   "mean_speed": 1.9413069845594466,
+   "distance_km": 64.4415241122706,
+   "interventions_per_km": 27.14088507517104,
+   "caution_time_fraction": 0.4407728401567578,
+   "caution_episodes_per_km": 27.14088507517104,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 12.779792025291036,
+   "clean_routes_with_intervention": 1.0,
+   "vs_C": {
+    "failure": {
+     "mean": -0.13333333333333333,
+     "ci95": [
+      -0.1688888888888889,
+      -0.09777777777777778
+     ]
+    },
+    "collision": {
+     "mean": -0.042222222222222223,
+     "ci95": [
+      -0.09111111111111111,
+      0.0044444444444444444
+     ]
+    },
+    "completion": {
+     "mean": 0.07412468633318732,
+     "ci95": [
+      0.0458452516924857,
+      0.10266474966422988
+     ]
+    },
+    "driving_score": {
+     "mean": 0.12278434302890051,
+     "ci95": [
+      0.0948758556058111,
+      0.15031783087097786
+     ]
+    },
+    "mean_speed": {
+     "mean": -2.3988466568042703,
+     "ci95": [
+      -2.5243165696826253,
+      -2.276864164398797
+     ]
+    }
+   }
+  },
+  "D_fpr0.20_cap5": {
+   "episodes": 450,
+   "failure_rate": 0.8733333333333333,
+   "failure_rate_ci95": [
+    0.8422222222222222,
+    0.9044444444444445
+   ],
+   "collision_rate": 0.14222222222222222,
+   "route_completion": 0.49148320619929237,
+   "success_rate": 0.1622222222222222,
+   "driving_score": 0.4080246547753442,
+   "mean_speed": 3.9473340933331706,
+   "distance_km": 68.95707777713102,
+   "interventions_per_km": 13.095102476913134,
+   "caution_time_fraction": 0.2990255067129169,
+   "caution_episodes_per_km": 20.520011079548265,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 10.406092264866494,
+   "clean_routes_with_intervention": 1.0,
+   "vs_C": {
+    "failure": {
+     "mean": -0.08444444444444445,
+     "ci95": [
+      -0.11777777777777777,
+      -0.05327777777777859
+     ]
+    },
+    "collision": {
+     "mean": -0.051111111111111114,
+     "ci95": [
+      -0.08444444444444445,
+      -0.017777777777777778
+     ]
+    },
+    "completion": {
+     "mean": 0.10398007372210621,
+     "ci95": [
+      0.08025528441323859,
+      0.1279115794790424
+     ]
+    },
+    "driving_score": {
+     "mean": 0.09567166165638494,
+     "ci95": [
+      0.07222290745266499,
+      0.11971553245684295
+     ]
+    },
+    "mean_speed": {
+     "mean": -0.39281954803054586,
+     "ci95": [
+      -0.470378812038768,
+      -0.31815103049426224
+     ]
+    }
+   }
+  },
+  "D_fpr0.20_cap3": {
+   "episodes": 450,
+   "failure_rate": 0.8644444444444445,
+   "failure_rate_ci95": [
+    0.8311111111111111,
+    0.8955555555555555
+   ],
+   "collision_rate": 0.12222222222222222,
+   "route_completion": 0.45282178428250514,
+   "success_rate": 0.14,
+   "driving_score": 0.4134658803622911,
+   "mean_speed": 3.4477552023325697,
+   "distance_km": 63.05050981303838,
+   "interventions_per_km": 19.222683584857666,
+   "caution_time_fraction": 0.22995359717538827,
+   "caution_episodes_per_km": 22.680228982134043,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 11.82027774028941,
+   "clean_routes_with_intervention": 1.0,
+   "vs_C": {
+    "failure": {
+     "mean": -0.09333333333333334,
+     "ci95": [
+      -0.1288888888888889,
+      -0.06
+     ]
+    },
+    "collision": {
+     "mean": -0.07111111111111111,
+     "ci95": [
+      -0.11333333333333333,
+      -0.028888888888888888
+     ]
+    },
+    "completion": {
+     "mean": 0.065318651805319,
+     "ci95": [
+      0.03765279361781543,
+      0.09339533882618493
+     ]
+    },
+    "driving_score": {
+     "mean": 0.10111288724333187,
+     "ci95": [
+      0.07393664195121782,
+      0.12909861531766098
+     ]
+    },
+    "mean_speed": {
+     "mean": -0.8923984390311474,
+     "ci95": [
+      -1.000709626702699,
+      -0.7865889446095613
+     ]
+    }
+   }
+  },
+  "D_fpr0.20_cap0": {
+   "episodes": 450,
+   "failure_rate": 0.9,
+   "failure_rate_ci95": [
+    0.8711111111111111,
+    0.9266666666666666
+   ],
+   "collision_rate": 0.18888888888888888,
+   "route_completion": 0.35284504890888,
+   "success_rate": 0.051111111111111114,
+   "driving_score": 0.3248760009436559,
+   "mean_speed": 1.4194177003852484,
+   "distance_km": 49.00307671434716,
+   "interventions_per_km": 47.3235591617667,
+   "caution_time_fraction": 0.5375553369404973,
+   "caution_episodes_per_km": 47.3235591617667,
+   "clean_routes": 19,
+   "unnecessary_interventions_per_km": 36.3636114800262,
+   "clean_routes_with_intervention": 1.0,
+   "vs_C": {
+    "failure": {
+     "mean": -0.057777777777777775,
+     "ci95": [
+      -0.09111111111111111,
+      -0.02666666666666667
+     ]
+    },
+    "collision": {
+     "mean": -0.0044444444444444444,
+     "ci95": [
+      -0.057777777777777775,
+      0.04666666666666667
+     ]
+    },
+    "completion": {
+     "mean": -0.034658083568306165,
+     "ci95": [
+      -0.06408237858497079,
+      -0.006190858657352194
+     ]
+    },
+    "driving_score": {
+     "mean": 0.012523007824696583,
+     "ci95": [
+      -0.014853276414328204,
+      0.038704067592769564
+     ]
+    },
+    "mean_speed": {
+     "mean": -2.920735940978469,
+     "ci95": [
+      -3.0512555953145606,
+      -2.7930045693298666
+     ]
+    }
+   }
+  }
+ }
+}

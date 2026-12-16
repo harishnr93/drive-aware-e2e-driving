@@ -51,3 +51,15 @@ class ScenarioSpec:
     @property
     def key(self) -> tuple[int, int, int]:
         return (self.map_seed, self.route_seed, self.traffic_seed)
+
+
+def scenario_from_dict(d: dict) -> ScenarioSpec:
+    """Inverse of ``dataclasses.asdict`` for a stored spec (JSON turns tuples into lists)."""
+
+    def tup(x: dict) -> dict:
+        return {k: tuple(v) if isinstance(v, list) else v for k, v in x.items()}
+
+    rest = {k: v for k, v in d.items() if k not in ("map", "traffic")}
+    return ScenarioSpec(
+        map=MapConfig(**tup(d["map"])), traffic=TrafficConfig(**tup(d["traffic"])), **rest
+    )

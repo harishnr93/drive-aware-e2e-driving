@@ -266,6 +266,69 @@ def phase5(summary_path: Path) -> None:
     print("wrote phase-5 charts to", ASSETS)
 
 
+def phase8(results_path: Path) -> None:
+    import json
+
+    from driveaware.viz.charts import closed_loop_bars, tradeoff_scatter
+
+    r = json.loads(Path(results_path).read_text())
+    names = {
+        "C": "Policy (C)",
+        "D": "Introspection + planner (D)",
+        "S": "Matched slowdown (S)",
+        "H": "Heuristic + planner (H)",
+        "O": "Oracle + planner (O)",
+    }
+    agents = {}
+    for arm, label in names.items():
+        per_seed = r["test_per_seed"][arm]
+        agents[label] = {
+            "failure": [v["failure_rate"] for v in per_seed.values()],
+            "failure_ci": r["test"][arm]["failure_rate_ci95"],
+            "score": [v["driving_score"] for v in per_seed.values()],
+            "speed": [v["mean_speed"] for v in per_seed.values()],
+        }
+    ch = r["choice"]
+    closed_loop_bars(
+        agents,
+        ASSETS / "risk_adaptive_phase8.png",
+        title="Acting on the warning: test_id, 150 routes x 3 seeds (450 paired episodes)",
+        caption=f"operating point chosen on validation: threshold at {ch['fpr']:.0%} frame FPR, "
+        f"cap {ch['cap']:g} m/s (stop) · S = target speed x {ch['k_matched']:.3f}, matched to "
+        "D's mean speed · bars: mean over seeds, dots: seeds, whiskers: 95% bootstrap CI",
+        panels=(
+            ("failure", "Episodes with a failure (%)", 100.0),
+            ("score", "Driving score", 1.0),
+            ("speed", "Mean speed (m/s)", 1.0),
+        ),
+    )
+    markers = {"5": "^", "3": "s", "0": "o"}
+    resp = {"5": "cap 5", "3": "cap 3", "0": "stop"}
+    pts = []
+    for lab, v in r["test_grid"].items():
+        fpr = lab.split("_fpr")[1].split("_")[0]
+        cap = lab.split("_cap")[1]
+        pts.append(
+            {
+                "label": resp[cap],
+                "group": f"threshold at {float(fpr):.0%} FPR",
+                "marker": markers[cap],
+                "x": v["interventions_per_km"],
+                "y": 100 * v["failure_rate"],
+                "chosen": lab == ch["label"],
+            }
+        )
+    tradeoff_scatter(
+        pts,
+        {"label": "policy without reaction (C)", "y": 100 * r["test"]["C"]["failure_rate"]},
+        ASSETS / "risk_adaptive_tradeoff.png",
+        "Earlier or stronger reaction: cost vs benefit (test_id, all 9 operating points)",
+        caption="exploratory: the whole grid on test; the choice (outlined) was made on "
+        "validation only · stop/cap = response in CAUTION",
+    )
+    print("wrote phase-8 charts to", ASSETS)
+
+
 EVAL_CONFIG = REPO_ROOT / "configs/evaluation/closed_loop.yaml"
 
 
@@ -857,6 +920,7 @@ def main() -> None:
             "phase7",
             "uncertainty",
             "benchmark",
+            "phase8",
         ],
     )
     parser.add_argument("--run-dir")
@@ -894,6 +958,8 @@ def main() -> None:
         phase6(Path(args.run_dir))
     elif args.what == "benchmark":
         benchmark_comparison()
+    elif args.what == "phase8":
+        phase8(Path(args.summary))
     elif args.what == "phase7":
         phase7(Path(args.run_dir))
     elif args.what == "uncertainty":

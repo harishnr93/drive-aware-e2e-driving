@@ -1,0 +1,97 @@
+diff --git a/autoware_utils/include/autoware_utils/autoware_utils.hpp b/autoware_utils/include/autoware_utils/autoware_utils.hpp
+index 71d7636..79206f2 100644
+--- a/autoware_utils/include/autoware_utils/autoware_utils.hpp
++++ b/autoware_utils/include/autoware_utils/autoware_utils.hpp
+@@ -39,7 +39,6 @@
+ #include "autoware_utils/ros/msg_covariance.hpp"
+ #include "autoware_utils/ros/msg_operation.hpp"
+ #include "autoware_utils/ros/parameter.hpp"
+-#include "autoware_utils/ros/pcl_conversion.hpp"
+ #include "autoware_utils/ros/polling_subscriber.hpp"
+ #include "autoware_utils/ros/processing_time_publisher.hpp"
+ #include "autoware_utils/ros/published_time_publisher.hpp"
+@@ -52,6 +51,5 @@
+ #include "autoware_utils/system/lru_cache.hpp"
+ #include "autoware_utils/system/stop_watch.hpp"
+ #include "autoware_utils/system/time_keeper.hpp"
+-#include "autoware_utils/transform/transforms.hpp"
+ 
+ #endif  // AUTOWARE_UTILS__AUTOWARE_UTILS_HPP_
+diff --git a/autoware_utils/include/autoware_utils/ros/pcl_conversion.hpp b/autoware_utils/include/autoware_utils/ros/pcl_conversion.hpp
+deleted file mode 100644
+index ea5fd2a..0000000
+--- a/autoware_utils/include/autoware_utils/ros/pcl_conversion.hpp
++++ /dev/null
+@@ -1,27 +0,0 @@
+-// Copyright 2025 The Autoware Contributors
+-//
+-// Licensed under the Apache License, Version 2.0 (the "License");
+-// you may not use this file except in compliance with the License.
+-// You may obtain a copy of the License at
+-//
+-//     http://www.apache.org/licenses/LICENSE-2.0
+-//
+-// Unless required by applicable law or agreed to in writing, software
+-// distributed under the License is distributed on an "AS IS" BASIS,
+-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-// See the License for the specific language governing permissions and
+-// limitations under the License.
+-
+-#ifndef AUTOWARE_UTILS__ROS__PCL_CONVERSION_HPP_
+-#define AUTOWARE_UTILS__ROS__PCL_CONVERSION_HPP_
+-
+-// NOLINTBEGIN(build/namespaces, whitespace/line_length)
+-// clang-format off
+-
+-#include <autoware_utils_pcl/pcl_conversion.hpp>
+-namespace autoware_utils { using namespace autoware_utils_pcl; }
+-
+-// clang-format on
+-// NOLINTEND
+-
+-#endif  // AUTOWARE_UTILS__ROS__PCL_CONVERSION_HPP_
+diff --git a/autoware_utils/include/autoware_utils/transform/transforms.hpp b/autoware_utils/include/autoware_utils/transform/transforms.hpp
+deleted file mode 100644
+index bfdcd38..0000000
+--- a/autoware_utils/include/autoware_utils/transform/transforms.hpp
++++ /dev/null
+@@ -1,27 +0,0 @@
+-// Copyright 2025 The Autoware Contributors
+-//
+-// Licensed under the Apache License, Version 2.0 (the "License");
+-// you may not use this file except in compliance with the License.
+-// You may obtain a copy of the License at
+-//
+-//     http://www.apache.org/licenses/LICENSE-2.0
+-//
+-// Unless required by applicable law or agreed to in writing, software
+-// distributed under the License is distributed on an "AS IS" BASIS,
+-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-// See the License for the specific language governing permissions and
+-// limitations under the License.
+-
+-#ifndef AUTOWARE_UTILS__TRANSFORM__TRANSFORMS_HPP_
+-#define AUTOWARE_UTILS__TRANSFORM__TRANSFORMS_HPP_
+-
+-// NOLINTBEGIN(build/namespaces, whitespace/line_length)
+-// clang-format off
+-
+-#include <autoware_utils_pcl/transforms.hpp>
+-namespace autoware_utils { using namespace autoware_utils_pcl; }
+-
+-// clang-format on
+-// NOLINTEND
+-
+-#endif  // AUTOWARE_UTILS__TRANSFORM__TRANSFORMS_HPP_
+diff --git a/autoware_utils/package.xml b/autoware_utils/package.xml
+index 1236293..d919fb4 100644
+--- a/autoware_utils/package.xml
++++ b/autoware_utils/package.xml
+@@ -24,7 +24,6 @@
+   <depend>autoware_utils_geometry</depend>
+   <depend>autoware_utils_logging</depend>
+   <depend>autoware_utils_math</depend>
+-  <depend>autoware_utils_pcl</depend>
+   <depend>autoware_utils_rclcpp</depend>
+   <depend>autoware_utils_system</depend>
+   <depend>autoware_utils_tf</depend>

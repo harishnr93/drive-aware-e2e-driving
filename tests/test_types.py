@@ -26,7 +26,9 @@ def test_observation_validation():
 def test_observation_has_no_privileged_fields():
     # Leakage guard: the policy input contract must stay minimal.
     fields = set(Observation.__dataclass_fields__)
-    assert fields == {"timestamp", "frame_id", "image", "speed", "command"}
+    # target_point (Phase 9) is navigation input like the command: the next sparse route point,
+    # i.e. what a GPS route would give; it carries no information about other road users.
+    assert fields == {"timestamp", "frame_id", "image", "speed", "command", "target_point"}
 
 
 def test_control_command_ranges():

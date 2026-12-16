@@ -68,6 +68,11 @@ class WaypointPolicyAgent:
         self._buffer.append(obs)
         t0 = time.perf_counter()
         command = torch.tensor([int(obs.command)], dtype=torch.long, device=self.device)
+        tp = None
+        if getattr(getattr(self.model, "cfg", None), "target_point", False):
+            if obs.target_point is None:
+                raise ValueError("policy needs Observation.target_point")
+            tp = torch.as_tensor(obs.target_point, dtype=torch.float32, device=self.device)[None]
         if self.cfg.history == 1:
             image = torch.from_numpy(obs.image).unsqueeze(0)
             speed = torch.tensor([obs.speed], dtype=torch.float32)
@@ -87,10 +92,13 @@ class WaypointPolicyAgent:
                 self._features.append(self.model.encode_frames(newest)[0])
                 feats = list(self._features)
                 stacked = torch.stack([feats[i] for i in idx]).unsqueeze(0)
-                wp = self.model.forward_features(stacked, speed, command)
+                wp = self.model.forward_features(stacked, speed, command, tp)
             else:
                 image = torch.from_numpy(np.stack([frames[i].image for i in idx])).unsqueeze(0)
-                wp = self.model(image.to(self.device), speed, command)
+                if tp is None:
+                    wp = self.model(image.to(self.device), speed, command)
+                else:
+                    wp = self.model(image.to(self.device), speed, command, tp)
         waypoints = wp[0].float().cpu().numpy()
         self.last_latency_ms = (time.perf_counter() - t0) * 1e3
         pred = TrajectoryPrediction(obs.timestamp, waypoints, self.target_speed(waypoints))

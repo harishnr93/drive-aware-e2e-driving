@@ -1,0 +1,10 @@
+# Overrides for autoware_trajectory_follower_node (controller_node_exe).
+# Loaded after the package's own trajectory_follower_node, lateral and
+# longitudinal parameter files, so only the differences live here.
+/**:
+  ros__parameters:
+    lateral_controller_mode: "mpc"
+    longitudinal_controller_mode: "pid"
+    # nearest-point search (autoware_launch: common/nearest_search.param.yaml)
+    ego_nearest_dist_threshold: 3.0
+    ego_nearest_yaw_threshold: 1.046

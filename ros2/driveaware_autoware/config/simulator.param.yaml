@@ -1,0 +1,34 @@
+# autoware_simple_planning_simulator: Autoware's own vehicle model
+# (first-order delayed steer + acceleration, with gears) replaces the
+# kinematic bicycle of the lightweight simulator when vehicle:=autoware.
+/**:
+  ros__parameters:
+    simulated_frame_id: "base_link"
+    origin_frame_id: "map"
+    vehicle_model_type: "DELAY_STEER_ACC_GEARED"
+    initialize_source: "INITIAL_POSE_TOPIC"
+    initial_engage_state: true
+    timer_sampling_time_ms: 25
+    add_measurement_noise: false
+    enable_road_slope_simulation: false
+    vel_lim: 30.0
+    vel_rate_lim: 6.0
+    steer_lim: 0.6
+    steer_rate_lim: 1.2
+    acc_time_delay: 0.1
+    acc_time_constant: 0.1
+    steer_time_delay: 0.1
+    steer_time_constant: 0.1
+    steer_dead_band: 0.0
+    x_stddev: 0.0001
+    y_stddev: 0.0001
+    # vehicle characteristics (only used by the dynamic models)
+    cg_to_front_m: 1.35
+    cg_to_rear_m: 1.35
+    front_corner_stiffness: 17000.0
+    rear_corner_stiffness: 20000.0
+    mass_kg: 1460.0
+    yaw_inertia_kgm2: 2170.0
+    width_m: 1.9
+    front_overhang_m: 0.95
+    rear_overhang_m: 0.95

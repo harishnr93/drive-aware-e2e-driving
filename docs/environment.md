@@ -122,7 +122,7 @@ Python/torch/CUDA/cuDNN versions, GPU name, driver, and `pip freeze` hash.
 ## 8. Long unattended runs under WSL2 (observed 2026-11-02/03)
 
 Multi-hour pipelines were killed three times, twice by WSL restarting the Linux VM shortly after
-the last attached session (terminal or Claude Code session) closed. There is no `.wslconfig`
+the last attached terminal session closed. There is no `.wslconfig`
 on this machine, so WSL's default idle shutdown applies, and detached processes
 (`setsid nohup`) do not keep the VM alive. Mitigations now in the code:
 - every pipeline stage is resumable;

@@ -1,0 +1,579 @@
+{
+ "config": {
+  "seeds": [
+   1,
+   2
+  ],
+  "iters": 3,
+  "routes": 120,
+  "workers": 8,
+  "label_every": 3
+ },
+ "seeds": {
+  "1": {
+   "iters": {
+    "0": {
+     "checkpoint": "/mnt/wsl/project_ws/drive-aware-e2e-driving/experiments/20261213-202503_model_b_tp_i0_seed1/best.pt",
+     "val": {
+      "episodes": 30,
+      "outcomes": {
+       "ROUTE_DEVIATION": 11,
+       "OFF_ROAD": 10,
+       "COLLISION": 6,
+       "ROUTE_COMPLETE": 3
+      },
+      "route_completion": 0.41095171306772843,
+      "route_completion_ci95": [
+       0.3171920446085377,
+       0.5128132630482531
+      ],
+      "success_rate": 0.1,
+      "collision_episode_rate": 0.2,
+      "collision_episode_rate_ci95": [
+       0.06666666666666667,
+       0.36666666666666664
+      ],
+      "driving_score": 0.3278055116181569,
+      "distance_km": 3.842569065175955,
+      "per_km": {
+       "collision": 1.5614553436075336,
+       "red_light": 3.643395801750912,
+       "off_road": 2.6024255726792225,
+       "lane_departure": 6.766306488965979,
+       "route_deviation": 2.862668129947145,
+       "stall": 0.0
+      },
+      "collisions_by_kind": {
+       "vehicle": 3,
+       "pedestrian": 2,
+       "static": 1
+      },
+      "mean_speed": 4.483372019357298,
+      "failure_location": {
+       "junction/STRAIGHT": 8,
+       "junction/LANE_FOLLOW": 4,
+       "junction/RIGHT": 6,
+       "road/LANE_FOLLOW": 7,
+       "junction/LEFT": 2
+      },
+      "latency_ms_p50": 14.53574200058938,
+      "latency_ms_p95": 20.07231379684526,
+      "failure_rate": 0.9666666666666667
+     }
+    },
+    "1": {
+     "checkpoint": "/mnt/wsl/project_ws/drive-aware-e2e-driving/experiments/20261213-205742_model_b_dagger_i1_seed1/best.pt",
+     "val": {
+      "episodes": 30,
+      "outcomes": {
+       "ROUTE_DEVIATION": 3,
+       "OFF_ROAD": 1,
+       "ROUTE_COMPLETE": 21,
+       "COLLISION": 5
+      },
+      "route_completion": 0.9165365037753079,
+      "route_completion_ci95": [
+       0.8560018400702658,
+       0.9683345435765546
+      ],
+      "success_rate": 0.7,
+      "collision_episode_rate": 0.16666666666666666,
+      "collision_episode_rate_ci95": [
+       0.03333333333333333,
+       0.3
+      ],
+      "driving_score": 0.8197763997452033,
+      "distance_km": 8.70783482945516,
+      "per_km": {
+       "collision": 0.5741955489425429,
+       "red_light": 0.5741955489425429,
+       "off_road": 0.11483910978850857,
+       "lane_departure": 1.9522648664046458,
+       "route_deviation": 0.4593564391540343,
+       "stall": 0.0
+      },
+      "collisions_by_kind": {
+       "vehicle": 5,
+       "pedestrian": 0,
+       "static": 0
+      },
+      "mean_speed": 4.58553583329769,
+      "failure_location": {
+       "junction/RIGHT": 2,
+       "junction/LANE_FOLLOW": 3,
+       "road/LANE_FOLLOW": 4
+      },
+      "latency_ms_p50": 19.290956497570733,
+      "latency_ms_p95": 24.03097897513362,
+      "failure_rate": 0.43333333333333335
+     }
+    },
+    "2": {
+     "checkpoint": "/mnt/wsl/project_ws/drive-aware-e2e-driving/experiments/20261213-213711_model_b_dagger_i2_seed1/best.pt",
+     "val": {
+      "episodes": 30,
+      "outcomes": {
+       "ROUTE_COMPLETE": 24,
+       "ROUTE_DEVIATION": 2,
+       "COLLISION": 3,
+       "OFF_ROAD": 1
+      },
+      "route_completion": 0.9339593172673336,
+      "route_completion_ci95": [
+       0.86143613058729,
+       0.9881114346230842
+      ],
+      "success_rate": 0.8,
+      "collision_episode_rate": 0.1,
+      "collision_episode_rate_ci95": [
+       0.0,
+       0.2
+      ],
+      "driving_score": 0.8976348965560678,
+      "distance_km": 8.85063855759103,
+      "per_km": {
+       "collision": 0.338958593832414,
+       "red_light": 0.11298619794413799,
+       "off_road": 0.11298619794413799,
+       "lane_departure": 0.56493098972069,
+       "route_deviation": 0.22597239588827597,
+       "stall": 0.0
+      },
+      "collisions_by_kind": {
+       "vehicle": 3,
+       "pedestrian": 0,
+       "static": 0
+      },
+      "mean_speed": 4.473774984461974,
+      "failure_location": {
+       "junction/LANE_FOLLOW": 2,
+       "road/LANE_FOLLOW": 3,
+       "junction/RIGHT": 1
+      },
+      "latency_ms_p50": 18.683351252548164,
+      "latency_ms_p95": 22.245773750910303,
+      "failure_rate": 0.23333333333333334
+     }
+    },
+    "3": {
+     "checkpoint": "/mnt/wsl/project_ws/drive-aware-e2e-driving/experiments/20261213-221415_model_b_dagger_i3_seed1/best.pt",
+     "val": {
+      "episodes": 30,
+      "outcomes": {
+       "ROUTE_COMPLETE": 25,
+       "ROUTE_DEVIATION": 2,
+       "COLLISION": 3
+      },
+      "route_completion": 0.94695001893646,
+      "route_completion_ci95": [
+       0.8789032749516665,
+       0.99735606867912
+      ],
+      "success_rate": 0.8333333333333334,
+      "collision_episode_rate": 0.1,
+      "collision_episode_rate_ci95": [
+       0.0,
+       0.2
+      ],
+      "driving_score": 0.9103376819971352,
+      "distance_km": 8.979344517891613,
+      "per_km": {
+       "collision": 0.3341001109849845,
+       "red_light": 0.1113667036616615,
+       "off_road": 0.0,
+       "lane_departure": 0.222733407323323,
+       "route_deviation": 0.222733407323323,
+       "stall": 0.0
+      },
+      "collisions_by_kind": {
+       "vehicle": 3,
+       "pedestrian": 0,
+       "static": 0
+      },
+      "mean_speed": 4.481921633329682,
+      "failure_location": {
+       "junction/LANE_FOLLOW": 2,
+       "road/LANE_FOLLOW": 3
+      },
+      "latency_ms_p50": 12.06171325611649,
+      "latency_ms_p95": 16.4785992456018,
+      "failure_rate": 0.2
+     }
+    }
+   },
+   "test_id": {
+    "0": {
+     "episodes": 150,
+     "outcomes": {
+      "OFF_ROAD": 72,
+      "ROUTE_DEVIATION": 31,
+      "ROUTE_COMPLETE": 19,
+      "COLLISION": 28
+     },
+     "route_completion": 0.4442546127896375,
+     "route_completion_ci95": [
+      0.39860102070884246,
+      0.4906545636442505
+     ],
+     "success_rate": 0.12666666666666668,
+     "collision_episode_rate": 0.18666666666666668,
+     "collision_episode_rate_ci95": [
+      0.12666666666666668,
+      0.25333333333333335
+     ],
+     "driving_score": 0.3652272944042798,
+     "distance_km": 20.85157014351084,
+     "per_km": {
+      "collision": 1.3428245358642117,
+      "red_light": 3.2131872822465066,
+      "off_road": 3.4529773779365445,
+      "lane_departure": 7.385534947253165,
+      "route_deviation": 1.4866985932782344,
+      "stall": 0.0
+     },
+     "collisions_by_kind": {
+      "vehicle": 25,
+      "pedestrian": 3,
+      "static": 0
+     },
+     "mean_speed": 4.422234922160989,
+     "failure_location": {
+      "junction/LANE_FOLLOW": 16,
+      "junction/STRAIGHT": 30,
+      "road/LANE_FOLLOW": 22,
+      "junction/RIGHT": 47,
+      "junction/LEFT": 16
+     },
+     "latency_ms_p50": 11.808537001343211,
+     "latency_ms_p95": 16.286153176406515,
+     "failure_rate": 0.9
+    },
+    "3": {
+     "episodes": 150,
+     "outcomes": {
+      "ROUTE_COMPLETE": 143,
+      "COLLISION": 5,
+      "OFF_ROAD": 1,
+      "TIMEOUT": 1
+     },
+     "route_completion": 0.9840674165384535,
+     "route_completion_ci95": [
+      0.9687176301696188,
+      0.996099329096758
+     ],
+     "success_rate": 0.9533333333333334,
+     "collision_episode_rate": 0.03333333333333333,
+     "collision_episode_rate_ci95": [
+      0.006666666666666667,
+      0.06666666666666667
+     ],
+     "driving_score": 0.9599572180276306,
+     "distance_km": 46.74071613701041,
+     "per_km": {
+      "collision": 0.10697311494636859,
+      "red_light": 0.17115698391418976,
+      "off_road": 0.02139462298927372,
+      "lane_departure": 0.0,
+      "route_deviation": 0.0,
+      "stall": 0.0
+     },
+     "collisions_by_kind": {
+      "vehicle": 5,
+      "pedestrian": 0,
+      "static": 0
+     },
+     "mean_speed": 4.123357707204843,
+     "failure_location": {
+      "junction/RIGHT": 2,
+      "junction/LANE_FOLLOW": 2,
+      "road/LANE_FOLLOW": 2
+     },
+     "latency_ms_p50": 11.75646300180233,
+     "latency_ms_p95": 16.34254270029487,
+     "failure_rate": 0.09333333333333334
+    }
+   }
+  },
+  "2": {
+   "iters": {
+    "0": {
+     "checkpoint": "/mnt/wsl/project_ws/drive-aware-e2e-driving/experiments/20261213-223222_model_b_tp_i0_seed2/best.pt",
+     "val": {
+      "episodes": 30,
+      "outcomes": {
+       "ROUTE_DEVIATION": 8,
+       "OFF_ROAD": 13,
+       "ROUTE_COMPLETE": 4,
+       "COLLISION": 5
+      },
+      "route_completion": 0.43881418683436846,
+      "route_completion_ci95": [
+       0.3356931115794108,
+       0.5501048292881381
+      ],
+      "success_rate": 0.13333333333333333,
+      "collision_episode_rate": 0.16666666666666666,
+      "collision_episode_rate_ci95": [
+       0.03333333333333333,
+       0.3
+      ],
+      "driving_score": 0.35446939907639474,
+      "distance_km": 4.109143662768329,
+      "per_km": {
+       "collision": 1.216798537686439,
+       "red_light": 3.407035905522029,
+       "off_road": 3.163676197984741,
+       "lane_departure": 8.030870348730497,
+       "route_deviation": 2.19023736783559,
+       "stall": 0.0
+      },
+      "collisions_by_kind": {
+       "vehicle": 4,
+       "pedestrian": 0,
+       "static": 1
+      },
+      "mean_speed": 4.433246770797951,
+      "failure_location": {
+       "junction/STRAIGHT": 7,
+       "junction/LANE_FOLLOW": 6,
+       "junction/RIGHT": 4,
+       "road/LANE_FOLLOW": 5,
+       "junction/LEFT": 4
+      },
+      "latency_ms_p50": 12.824838995584287,
+      "latency_ms_p95": 17.121070126086124,
+      "failure_rate": 0.9333333333333333
+     }
+    },
+    "1": {
+     "checkpoint": "/mnt/wsl/project_ws/drive-aware-e2e-driving/experiments/20261213-225651_model_b_dagger_i1_seed2/best.pt",
+     "val": {
+      "episodes": 30,
+      "outcomes": {
+       "ROUTE_COMPLETE": 21,
+       "OFF_ROAD": 3,
+       "ROUTE_DEVIATION": 1,
+       "COLLISION": 5
+      },
+      "route_completion": 0.8857831392352862,
+      "route_completion_ci95": [
+       0.8040668730563257,
+       0.955940715976031
+      ],
+      "success_rate": 0.7,
+      "collision_episode_rate": 0.16666666666666666,
+      "collision_episode_rate_ci95": [
+       0.03333333333333333,
+       0.3
+      ],
+      "driving_score": 0.8243769658299384,
+      "distance_km": 8.372937044386122,
+      "per_km": {
+       "collision": 0.5971620201482818,
+       "red_light": 0.2388648080593127,
+       "off_road": 0.3582972120889691,
+       "lane_departure": 1.31375644432622,
+       "route_deviation": 0.11943240402965635,
+       "stall": 0.0
+      },
+      "collisions_by_kind": {
+       "vehicle": 5,
+       "pedestrian": 0,
+       "static": 0
+      },
+      "mean_speed": 4.591790191073369,
+      "failure_location": {
+       "junction/LANE_FOLLOW": 5,
+       "road/LANE_FOLLOW": 4
+      },
+      "latency_ms_p50": 12.090258504031226,
+      "latency_ms_p95": 16.546257326263003,
+      "failure_rate": 0.36666666666666664
+     }
+    },
+    "2": {
+     "checkpoint": "/mnt/wsl/project_ws/drive-aware-e2e-driving/experiments/20261213-232151_model_b_dagger_i2_seed2/best.pt",
+     "val": {
+      "episodes": 30,
+      "outcomes": {
+       "ROUTE_COMPLETE": 25,
+       "OFF_ROAD": 2,
+       "COLLISION": 3
+      },
+      "route_completion": 0.9463778089482058,
+      "route_completion_ci95": [
+       0.877682242112885,
+       0.9977765514298508
+      ],
+      "success_rate": 0.8333333333333334,
+      "collision_episode_rate": 0.1,
+      "collision_episode_rate_ci95": [
+       0.0,
+       0.2
+      ],
+      "driving_score": 0.9101625611623825,
+      "distance_km": 8.975454529831376,
+      "per_km": {
+       "collision": 0.33424491094339726,
+       "red_light": 0.11141497031446576,
+       "off_road": 0.22282994062893152,
+       "lane_departure": 0.5570748515723288,
+       "route_deviation": 0.11141497031446576,
+       "stall": 0.0
+      },
+      "collisions_by_kind": {
+       "vehicle": 3,
+       "pedestrian": 0,
+       "static": 0
+      },
+      "mean_speed": 4.3866179898544,
+      "failure_location": {
+       "junction/LANE_FOLLOW": 2,
+       "road/LANE_FOLLOW": 3
+      },
+      "latency_ms_p50": 11.470803998236079,
+      "latency_ms_p95": 16.21923602615425,
+      "failure_rate": 0.2
+     }
+    },
+    "3": {
+     "checkpoint": "/mnt/wsl/project_ws/drive-aware-e2e-driving/experiments/20261213-234936_model_b_dagger_i3_seed2/best.pt",
+     "val": {
+      "episodes": 30,
+      "outcomes": {
+       "ROUTE_COMPLETE": 26,
+       "OFF_ROAD": 1,
+       "ROUTE_DEVIATION": 1,
+       "COLLISION": 2
+      },
+      "route_completion": 0.9547418435407926,
+      "route_completion_ci95": [
+       0.8868966682408702,
+       0.9995324841644103
+      ],
+      "success_rate": 0.8666666666666667,
+      "collision_episode_rate": 0.06666666666666667,
+      "collision_episode_rate_ci95": [
+       0.0,
+       0.16666666666666666
+      ],
+      "driving_score": 0.9085254291797704,
+      "distance_km": 9.044274072953758,
+      "per_km": {
+       "collision": 0.22113438667021978,
+       "red_light": 0.3317015800053297,
+       "off_road": 0.11056719333510989,
+       "lane_departure": 0.3317015800053297,
+       "route_deviation": 0.11056719333510989,
+       "stall": 0.0
+      },
+      "collisions_by_kind": {
+       "vehicle": 2,
+       "pedestrian": 0,
+       "static": 0
+      },
+      "mean_speed": 4.30798908093293,
+      "failure_location": {
+       "junction/LANE_FOLLOW": 2,
+       "road/LANE_FOLLOW": 2
+      },
+      "latency_ms_p50": 11.37555600507767,
+      "latency_ms_p95": 16.035446379828496,
+      "failure_rate": 0.23333333333333334
+     }
+    }
+   },
+   "test_id": {
+    "0": {
+     "episodes": 150,
+     "outcomes": {
+      "OFF_ROAD": 72,
+      "ROUTE_DEVIATION": 27,
+      "COLLISION": 29,
+      "ROUTE_COMPLETE": 22
+     },
+     "route_completion": 0.45208226808095164,
+     "route_completion_ci95": [
+      0.4031199446786147,
+      0.5015235576063015
+     ],
+     "success_rate": 0.14666666666666667,
+     "collision_episode_rate": 0.19333333333333333,
+     "collision_episode_rate_ci95": [
+      0.13333333333333333,
+      0.26
+     ],
+     "driving_score": 0.36239040197529265,
+     "distance_km": 21.262274824227816,
+     "per_km": {
+      "collision": 1.3639180303960348,
+      "red_light": 3.3862792478798105,
+      "off_road": 3.3862792478798105,
+      "lane_departure": 7.666159963950126,
+      "route_deviation": 1.316886374175482,
+      "stall": 0.0
+     },
+     "collisions_by_kind": {
+      "vehicle": 24,
+      "pedestrian": 4,
+      "static": 1
+     },
+     "mean_speed": 4.315159582389612,
+     "failure_location": {
+      "junction/LANE_FOLLOW": 12,
+      "junction/STRAIGHT": 31,
+      "road/LANE_FOLLOW": 21,
+      "junction/LEFT": 15,
+      "junction/RIGHT": 49
+     },
+     "latency_ms_p50": 12.06564199674176,
+     "latency_ms_p95": 16.776391246821728,
+     "failure_rate": 0.9066666666666666
+    },
+    "3": {
+     "episodes": 150,
+     "outcomes": {
+      "ROUTE_COMPLETE": 145,
+      "OFF_ROAD": 2,
+      "COLLISION": 3
+     },
+     "route_completion": 0.9860458209535422,
+     "route_completion_ci95": [
+      0.9695981324806788,
+      0.9986489293127554
+     ],
+     "success_rate": 0.9666666666666667,
+     "collision_episode_rate": 0.02,
+     "collision_episode_rate_ci95": [
+      0.0,
+      0.04666666666666667
+     ],
+     "driving_score": 0.9730649405277886,
+     "distance_km": 46.79180362478013,
+     "per_km": {
+      "collision": 0.0641137927500459,
+      "red_light": 0.0854850570000612,
+      "off_road": 0.0427425285000306,
+      "lane_departure": 0.0854850570000612,
+      "route_deviation": 0.0,
+      "stall": 0.0
+     },
+     "collisions_by_kind": {
+      "vehicle": 3,
+      "pedestrian": 0,
+      "static": 0
+     },
+     "mean_speed": 4.0731727524984525,
+     "failure_location": {
+      "road/LANE_FOLLOW": 3,
+      "junction/LANE_FOLLOW": 1,
+      "junction/RIGHT": 1
+     },
+     "latency_ms_p50": 11.763653503294336,
+     "latency_ms_p95": 16.42163865544717,
+     "failure_rate": 0.05333333333333334
+    }
+   }
+  }
+ }
+}
